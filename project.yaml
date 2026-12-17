@@ -1,0 +1,5 @@
+# Template for a new ASID Labs design repo. Replace the placeholders when you start a design.
+# The owner sets these once. The stage and the gates passed aren't kept here: each signed gate is its record in
+# plan/gates/ and its git tag, written by the sign-off.
+name: "pc816"
+rev: "0.1.0"

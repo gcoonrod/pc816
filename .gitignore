@@ -1,43 +1,25 @@
-# For PCBs designed using KiCad: https://www.kicad.org/
-# Format documentation: https://kicad.org/help/file-formats/
+# Scratch space for hwtools runs and capture snapshots (plugin/scripts/hwtools-run mounts it)
+/.scratch/
 
-# Temporary files
-*.000
-*.bak
-*.bck
-*.kicad_pcb-bak
-*.kicad_sch-bak
-*-backups
-*-cache*
-*-bak
-*-bak*
-*~
-~*
-_autosave-*
-\#auto_saved_files\#
-*.tmp
-*-save.pro
-*-save.kicad_pcb
+# KiCad's per-user and temporary files
+*.kicad_prl
+*-backups/
+.history/
 fp-info-cache
 ~*.lck
-\#auto_saved_files#
+_autosave-*
 
-# Netlist files (exported from Eeschema)
-*.net
+# The owner's inbox: files they save by hand when a site refuses a download (datasheets, vendor library
+# packages). Each role's hwtools ingest moves its own kind of file into place, where it is committed.
+/inbox/
 
-# Autorouter files (exported from Pcbnew)
-*.dsn
-*.ses
+# A firmware project's fetched and spare files: ESP-IDF's registry components (dependencies.lock pins them, and is
+# committed), a build made in the project, the host tests' build, and the sdkconfig ESP-IDF keeps as a backup.
+/fw/*/managed_components/
+/fw/*/build/
+/fw/*/test/build/
+/fw/*/sdkconfig.old
 
-# Exported BOM files
-*.xml
-*.csv
-
-# Archived Backups (KiCad 6.0)
-**/*-backups/*.zip
-
-# Local git-based history (KiCad 9.0+)
-.history
-
-# Local project settings
-*.kicad_prl
+# Claude Code's personal settings in this repo (permissions, the credentials setting): never committed, including by
+# the sign-off hook's commit.
+.claude/settings.local.json
