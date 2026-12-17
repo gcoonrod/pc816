@@ -1,0 +1,7 @@
+{
+  "name": "term_core",
+  "description": "The rev 2 terminal's board-independent core: decoding, parser, screen model, key maps and glyphs (OpenSpec change rev2-terminal, design D3). No Arduino or AVR headers: the flag makes test/host's Arduino.h refuse to compile if any source here includes it.",
+  "build": {
+    "flags": "-DTERM_CORE_NO_HARDWARE"
+  }
+}
