@@ -7,8 +7,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 PC816 is one hobby-built personal computer, roughly an IBM PC/XT in capability, built around a WDC W65C816S: "What if IBM went with the 65816 instead of the 80286?" The owner's requirements are in [PC816_Planning_Document.md](PC816_Planning_Document.md). It is the source of truth, so re-read it before any design decision. These constraints shape every choice:
 
 - **Through-hole parts only.** Simple PLDs (GAL/22V10 class) are allowed; CPLDs are not.
-- **A system clock of 4 MHz or more, preferably with no wait states.** Use wait states only if they prove necessary, and then make them work correctly.
-- **Fixed peripherals:** TMS9118 video with 16 KB VRAM; a TL16C550 UART; a PS/2 keyboard and mouse; a parallel RTC with battery backup; IDE (a CF card) behind a W65C22S VIA, so that storage needs no wait states; a PC-speaker beep; a 25-pin parallel port.
+- **An 8 MHz system clock, with wait states made by holding RDY low.** The owner first wanted 4 MHz or more with no wait states. Two things forced wait states: the TL16C550A's write-data hold, and the owner's choice to keep the VDP and the UART off the VIAs. The target then became 8 MHz. Every wait state must work correctly.
+- **Fixed peripherals:** TMS9118 video with 16 KB VRAM; a TL16C550 UART; a PS/2 keyboard and mouse; a parallel RTC with battery backup; IDE (a CF card) in 8-bit True IDE mode on the buffered I/O bus; a PC-speaker beep; a 25-pin parallel port.
 - **Memory map:** a 64 KB system ROM, 512 KB of RAM, a BASIC ROM, space for RAM expansion, and MMIO.
 - **Software:** a custom DOS, EhBASIC or OSI MS BASIC, and function-test ROMs.
 - **Reuse known working designs**, starting with the forums at 6502.org, rather than inventing circuits. KISS and YAGNI.

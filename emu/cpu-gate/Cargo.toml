@@ -1,0 +1,11 @@
+[package]
+name = "pc816-cpu-gate"
+version = "0.0.0"
+description = "PC816's regression gate for its 65C816 core: SingleStepTests/65816 and behaviour probes"
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+m65c816.workspace = true
+serde.workspace = true
+serde_json.workspace = true

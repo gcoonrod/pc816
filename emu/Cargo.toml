@@ -1,0 +1,18 @@
+[workspace]
+resolver = "3"
+members = ["cpu-gate"]
+
+[workspace.package]
+edition = "2024"
+publish = false
+
+[workspace.dependencies]
+# The project's fork of m65c816, pinned to the commit of version 0.2.4 that the spike tested
+# (design D16). Move the rev only after the gate passes on the new commit (README.md).
+m65c816 = { git = "https://github.com/gcoonrod/m65c816", rev = "88c99b904b6d3520b51b91d96e0229a1c9e0803e" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1

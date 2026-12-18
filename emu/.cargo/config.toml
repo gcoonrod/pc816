@@ -1,0 +1,5 @@
+[alias]
+# The regression gate: every SingleStepTests/65816 test against the pinned core (README.md).
+gate = "run --release -p pc816-cpu-gate --bin sst-gate --"
+# The core's throughput on a flat-RAM instruction mix, against real time at 8 MHz.
+throughput = "run --release -p pc816-cpu-gate --bin throughput --"
