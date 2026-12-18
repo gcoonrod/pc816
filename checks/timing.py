@@ -23,21 +23,33 @@ Two kinds of reserve are taken from margins, both listed under `[global]`:
 - `subtract_when_using`: a table from a name to terms taken from every path that uses that name,
   directly or through derived quantities, whether or not the path sets `skew_reserve = false`.
 
+Each path's line also says how its margin moves with the clock:
+- `grows`: the margin grows when the oscillator slows, so a slower can repays it
+- `fixed`: the margin is the same at any oscillator frequency
+- `SHRINKS`: the margin shrinks when the oscillator slows. The `system-bus` spec forbids this.
+
+The script finds this by evaluating every path again with `osc_period` and `phi2_period` doubled.
+
 Usage:
-    uv run checks/timing.py [FIGURES.toml]
+    uv run checks/timing.py [FIGURES.toml] [--osc MHZ] [--set NAME=VALUE ...]
+
+    --osc MHZ          sets osc_period = 1000 / MHZ and phi2_period = 4 * osc_period, for one run
+    --set NAME=VALUE   sets one figure's value for one run; NAME must be a figure, not a derived
+                       quantity. It may be given more than once. --osc is applied after --set.
 
 Exit status: 0 when no path is FAIL or UNVERIFIED (PENDING paths are allowed), 1 otherwise,
-2 when the file itself is invalid.
+2 when the file itself or an option is invalid.
 """
 
 from __future__ import annotations
 
+import argparse
 import ast
 import math
 import re
 import sys
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -52,6 +64,8 @@ _KEY_TABLE_ROW = re.compile(r"^\| ([A-Z][A-Z0-9]*-[A-Z0-9]+) \|", re.MULTILINE)
 _CITATION = re.compile(r"^([A-Z][A-Z0-9]*-[A-Z0-9]+) \S.*$")
 _FUNCTIONS = {"min": min, "max": max, "ln": math.log}
 KINDS = ("at_least", "at_most")
+CLOCK_FIGURES = ("osc_period", "phi2_period")  # the figures --osc sets, and the trend check scales
+PHI2_PER_OSC = 4  # the Johnson counter divides the oscillator by four
 
 
 @dataclass
@@ -114,6 +128,7 @@ class PathResult:
     note: str = ""
     pending_figures: list[str] = field(default_factory=list)
     pending: str | None = None  # set when the path itself is marked pending
+    trend: str = ""  # "grows", "fixed" or "SHRINKS" as the oscillator slows; set by trends()
 
     @property
     def status(self) -> str:
@@ -288,19 +303,74 @@ def evaluate(figures, derived, paths, reserve: Reserve) -> list[PathResult]:
     return results
 
 
-def run(figures_path=DEFAULT_FIGURES, source_indexes=DEFAULT_SOURCE_INDEXES, out=sys.stdout) -> int:
-    """Check every path, print a report, and return the exit status."""
+def override(figures: dict[str, Figure], osc_mhz: float | None = None, sets=()) -> dict[str, Figure]:
+    """Return a copy of the figures with each `--set` NAME=VALUE applied, then `--osc`.
+
+    A name that isn't a figure is a file error, and so is `--osc` on a file without both clock figures.
+    """
+    figures = dict(figures)
+    for name, value in sets:
+        if name not in figures:
+            raise FiguresError(f"--set {name}: not a figure in the file (derived quantities can't be set)")
+        figures[name] = replace(figures[name], value=float(value))
+    if osc_mhz is not None:
+        if not osc_mhz > 0:
+            raise FiguresError(f"--osc {osc_mhz:g}: the frequency must be positive")
+        missing = [name for name in CLOCK_FIGURES if name not in figures]
+        if missing:
+            raise FiguresError(f"--osc needs the figures {missing}")
+        osc_period = 1000.0 / osc_mhz
+        figures["osc_period"] = replace(figures["osc_period"], value=osc_period)
+        figures["phi2_period"] = replace(figures["phi2_period"], value=PHI2_PER_OSC * osc_period)
+    return figures
+
+
+def trends(results: list[PathResult], figures, derived, paths, reserve: Reserve) -> None:
+    """Set each result's trend by evaluating the paths again with the clock figures doubled."""
+    slower = dict(figures)
+    for name in CLOCK_FIGURES:
+        if name in slower:
+            slower[name] = replace(slower[name], value=2 * slower[name].value)
+    for result, slow in zip(results, evaluate(slower, derived, paths, reserve)):
+        change = slow.margin - result.margin
+        result.trend = "fixed" if abs(change) < 1e-9 else "grows" if change > 0 else "SHRINKS"
+
+
+def run(
+    figures_path=DEFAULT_FIGURES,
+    source_indexes=DEFAULT_SOURCE_INDEXES,
+    out=None,
+    osc_mhz: float | None = None,
+    sets=(),
+) -> int:
+    """Check every path, print a report to `out` (standard output by default), and return the exit status."""
+    out = out if out is not None else sys.stdout
     try:
         figures, derived, paths, reserve = load(figures_path, source_indexes)
+        figures = override(figures, osc_mhz, sets)
         results = evaluate(figures, derived, paths, reserve)
+        trends(results, figures, derived, paths, reserve)
     except (FiguresError, tomllib.TOMLDecodeError, OSError) as error:
         print(f"error: {error}", file=out)
         return 2
+    for name, value in sets:
+        print(f"--set {name} = {float(value):g}", file=out)
+    if osc_mhz is not None:
+        print(
+            f"--osc {osc_mhz:g} MHz: osc_period = {figures['osc_period'].value:.2f} ns, "
+            f"phi2_period = {figures['phi2_period'].value:.2f} ns",
+            file=out,
+        )
+    if sets or osc_mhz is not None:
+        print(file=out)
     width = max((len(r.name) for r in results), default=4)
-    print(f"{'status':<10} {'margin':>9}  {'path':<{width}}  have / need (ns)", file=out)
+    print(f"{'status':<10} {'margin':>9}  {'clock':<7}  {'path':<{width}}  have / need (ns)", file=out)
     for r in results:
         relation = ">=" if r.kind == "at_least" else "<="
-        print(f"{r.status:<10} {r.margin:>9.1f}  {r.name:<{width}}  {r.have:.1f} {relation} {r.need:.1f}", file=out)
+        print(
+            f"{r.status:<10} {r.margin:>9.1f}  {r.trend:<7}  {r.name:<{width}}  {r.have:.1f} {relation} {r.need:.1f}",
+            file=out,
+        )
     used = sorted({n for r in results for n in r.unverified})
     if used:
         print("\nUnverified figures the paths use:", file=out)
@@ -321,13 +391,35 @@ def run(figures_path=DEFAULT_FIGURES, source_indexes=DEFAULT_SOURCE_INDEXES, out
     failed = sum(r.status == "FAIL" for r in results)
     unverified = sum(r.status == "UNVERIFIED" for r in results)
     pending = sum(r.status == "PENDING" for r in results)
+    fixed = sum(r.trend == "fixed" for r in results)
+    shrinking = sum(r.trend == "SHRINKS" for r in results)
     print(f"\n{len(results)} paths: {failed} failing, {unverified} unverified, {pending} pending.", file=out)
+    print(f"{fixed} fixed in time; {shrinking} shrinking as the clock slows.", file=out)
     return 0 if failed == 0 and unverified == 0 else 1
 
 
+def _name_value(text: str) -> tuple[str, float]:
+    name, sep, value = text.partition("=")
+    try:
+        if not sep or not name.strip():
+            raise ValueError
+        return name.strip(), float(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"expected NAME=VALUE with a number, got {text!r}") from None
+
+
 def main(argv: list[str]) -> int:
-    figures_path = Path(argv[1]) if len(argv) > 1 else DEFAULT_FIGURES
-    return run(figures_path)
+    parser = argparse.ArgumentParser(prog="timing.py", description="PC816's timing-budget check (design D17).")
+    parser.add_argument("figures", nargs="?", type=Path, default=DEFAULT_FIGURES, help="the figures file")
+    parser.add_argument("--osc", type=float, metavar="MHZ", help="the oscillator frequency for this run")
+    parser.add_argument(
+        "--set", type=_name_value, action="append", default=[], metavar="NAME=VALUE", help="one figure's value"
+    )
+    try:
+        args = parser.parse_args(argv[1:])
+    except SystemExit as exit_:
+        return 2 if exit_.code else 0
+    return run(args.figures, osc_mhz=args.osc, sets=args.set)
 
 
 if __name__ == "__main__":

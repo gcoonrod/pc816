@@ -26,9 +26,13 @@ def write(tmp_path, figures_toml):
 
 
 def check(tmp_path, figures_toml):
+    return check_with(tmp_path, figures_toml)
+
+
+def check_with(tmp_path, figures_toml, osc_mhz=None, sets=()):
     figures, indexes = write(tmp_path, figures_toml)
     out = io.StringIO()
-    status = timing.run(figures, indexes, out=out)
+    status = timing.run(figures, indexes, out=out, osc_mhz=osc_mhz, sets=sets)
     return status, out.getvalue()
 
 
@@ -273,3 +277,119 @@ def test_real_figures_file_loads_and_every_path_evaluates():
     assert results, "the figures file defines no paths"
     names = [r.name for r in results]
     assert len(names) == len(set(names)), "two paths share a name"
+
+
+# ---------------------------------------------------------------- --osc, --set and the clock trend (design D6)
+
+CLOCKED = """\
+    [figures]
+    phi2_period = { value = 125, source = "[decided: owner]" }
+    osc_period = { value = 31.25, source = "[decided: design]" }
+    t_dsr = { value = 10, source = "[WDC-816 p. 27]" }
+    t_h = { value = 10, source = "[WDC-816 p. 27]" }
+
+    [[path]]
+    name = "setup"
+    kind = "at_most"
+    have = "phi2_period / 2 + osc_period"
+    need = "phi2_period - t_dsr"
+
+    [[path]]
+    name = "hold"
+    kind = "at_least"
+    have = "t_h + 1"
+    need = "t_h"
+"""
+
+FREQUENCIES_MHZ = (32, 30, 28, 24, 20, 16)  # the system-bus spec's "timing budget at slower clocks"
+
+
+def margins_at(mhz, figures, derived, paths, reserve):
+    results = timing.evaluate(timing.override(figures, mhz), derived, paths, reserve)
+    return {r.name: r for r in results}
+
+
+def test_osc_sets_both_clock_periods(tmp_path):
+    figures, indexes = write(tmp_path, CLOCKED)
+    loaded, *_ = timing.load(figures, indexes)
+    changed = timing.override(loaded, osc_mhz=16)
+    assert changed["osc_period"].value == pytest.approx(62.5)
+    assert changed["phi2_period"].value == pytest.approx(250)
+    assert loaded["osc_period"].value == 31.25, "override must not change the loaded figures"
+
+
+def test_osc_needs_both_clock_figures(tmp_path):
+    status, out = check_with(tmp_path, GOOD, osc_mhz=16)
+    assert status == 2
+    assert "--osc needs" in out
+
+
+def test_osc_must_be_positive(tmp_path):
+    status, out = check_with(tmp_path, CLOCKED, osc_mhz=0)
+    assert status == 2
+
+
+def test_set_overrides_one_figure(tmp_path):
+    status, out = check_with(tmp_path, GOOD, sets=[("t_rd", 70)])
+    assert status == 0, out
+    assert "--set t_rd = 70" in out
+    assert "240.0 >= 132.5" not in out and "<= 240.0" in out
+
+
+def test_set_rejects_a_name_that_isnt_a_figure(tmp_path):
+    status, out = check_with(tmp_path, GOOD, sets=[("nowhere", 1)])
+    assert status == 2
+    assert "not a figure" in out
+
+
+def test_set_rejects_a_derived_quantity(tmp_path):
+    status, out = check_with(tmp_path, GOOD, sets=[("deadline", 1)])
+    assert status == 2
+    assert "not a figure" in out
+
+
+def test_each_line_says_whether_its_margin_grows_or_is_fixed(tmp_path):
+    status, out = check_with(tmp_path, CLOCKED)
+    assert status == 0, out
+    assert any("grows" in line and "setup" in line for line in out.splitlines())
+    assert any("fixed" in line and "hold" in line for line in out.splitlines())
+    assert "1 fixed in time; 0 shrinking" in out
+
+
+def test_a_shrinking_margin_is_flagged(tmp_path):
+    status, out = check_with(tmp_path, CLOCKED.replace('need = "t_h"', 'need = "t_h + osc_period / 100"'))
+    assert any("SHRINKS" in line and "hold" in line for line in out.splitlines())
+
+
+def test_main_parses_osc_and_set(tmp_path, capsys):
+    figures, _ = write(tmp_path, CLOCKED)
+    status = timing.main(["timing.py", str(figures), "--osc", "16", "--set", "t_h=12", "--set", "t_dsr=5"])
+    out = capsys.readouterr().out
+    # The fixture's citations resolve only against the test's own sources.md, so the real indexes
+    # call them unknown: what matters here is that the options reached the run.
+    assert "--set t_h = 12" in out and "--set t_dsr = 5" in out
+    assert "phi2_period = 250.00 ns" in out
+    assert status in (0, 1)
+
+
+def test_main_rejects_a_malformed_set(capsys):
+    assert timing.main(["timing.py", "--set", "t_h"]) == 2
+
+
+def test_real_budget_no_margin_shrinks_as_the_clock_slows():
+    figures, derived, paths, reserve = timing.load(timing.DEFAULT_FIGURES)
+    runs = [margins_at(mhz, figures, derived, paths, reserve) for mhz in FREQUENCIES_MHZ]
+    for faster, slower, mhz in zip(runs, runs[1:], FREQUENCIES_MHZ[1:]):
+        for name, result in faster.items():
+            assert slower[name].margin >= result.margin - 1e-9, f"{name} shrinks at {mhz} MHz"
+
+
+def test_real_budget_every_fixed_path_passes_at_32_mhz_or_is_pending():
+    figures, derived, paths, reserve = timing.load(timing.DEFAULT_FIGURES)
+    runs = [margins_at(mhz, figures, derived, paths, reserve) for mhz in FREQUENCIES_MHZ]
+    at_32 = runs[0]
+    fixed = [name for name in at_32 if all(abs(run[name].margin - at_32[name].margin) < 1e-9 for run in runs)]
+    assert fixed, "the budget has no fixed path: the trend check is broken"
+    for name in fixed:
+        result = at_32[name]
+        assert result.margin >= 0 or result.pending, f"{name}: {result.margin:.1f} ns at 32 MHz and not pending"

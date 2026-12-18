@@ -5,8 +5,10 @@ Host-side checks, run with [uv](https://docs.astral.sh/uv/) from the repository 
 ## The timing budget (design D17)
 
 ```
-uv run checks/timing.py          # print every path's margin; exit 1 on a failing or unverified path
-uv run pytest checks/            # the script's own tests
+uv run checks/timing.py                     # print every path's margin; exit 1 on a failing or unverified path
+uv run checks/timing.py --osc 28            # the same at another oscillator frequency, in MHz
+uv run checks/timing.py --set d0_series=1.7 # with one figure changed for this run
+uv run pytest checks/                       # the script's own tests
 ```
 
 **Files:**
@@ -28,7 +30,7 @@ The run fails when:
 - A pending path must use at least one pending figure.
 - A verified figure can't be pending. When the measurement arrives, change the tag to `[measured: ...]` and remove `pending`.
 
-Currently five figures and two paths await `board-bring-up`. Each run lists them at its end.
+Currently seven figures and four paths await `board-bring-up`. Each run lists them at its end.
 
 **What counts as verified.** A figure is verified when each part of its tag is one of:
 - a citation `[KEY p. N]` whose key is defined in `parts/sources.md` or the guide's `sources.md`
@@ -37,6 +39,59 @@ Currently five figures and two paths await `board-bring-up`. Each run lists them
 
 `[inference]`, a missing tag or an unknown key is unverified.
 
+**Options** (design D6 of `harden-clock-and-bus-timing`):
+- **`--osc MHZ`** sets `osc_period` to 1000 / MHZ and `phi2_period` to four times that, overriding the file. Use it to see what a slower oscillator can buys.
+- **`--set NAME=VALUE`** overrides one figure for one run. It may be given more than once. NAME must be a figure; a derived quantity or an unknown name is an error. `--osc` is applied after `--set`, so it wins over a `--set` of either clock figure. A figure keeps its source tag when it is set, so a run with `--set` is a what-if, not a new verified figure.
+
+Both options are echoed at the top of the run.
+
+**How each margin moves with the clock.** The column after the margin is:
+- `grows` when a slower oscillator increases the margin
+- `fixed` when no oscillator changes it
+- `SHRINKS` when a slower oscillator reduces it, which the `system-bus` spec forbids
+
+The script decides by evaluating every path again with both clock figures doubled. The tests run the real budget at 32, 30, 28, 24, 20 and 16 MHz. They check that no margin shrinks as the clock slows, and that every fixed path passes at 32 MHz or is pending.
+
 **Conventions.** Times are in nanoseconds, from the PHI2 fall that starts an access. Each figure is worst case for the path that uses it.
+
+## Results (2026-12-18)
+
+These come from the figures file as `harden-clock-and-bus-timing` left it. Rerun the commands after any change to the figures.
+
+**The standard board, 32 MHz.**
+- **The command:** `uv run checks/timing.py`
+- **The result:** 74 paths: 0 failing, 0 unverified, 72 pending, and 16 of them fixed in time.
+- **Four pending paths have negative margins:**
+
+  | Path | Margin | What rescues it |
+  |---|---|---|
+  | CPU '245 off before the CPU drives the bank byte | −4.0 ns | P3 |
+  | CPU '245 DIR held until the '245 is off | −4.0 ns | P3 |
+  | SRAM write: data setup before WE rises | −1.0 ns | the 30 MHz can |
+  | VIA write: data hold after PHI2 falls | −0.5 ns | P4 |
+
+**With P3's 100 Ω fitted on D0–D7.**
+- **The command:** `uv run checks/timing.py --set d0_series=1.7`
+- **The cost:** 1.7 ns on each of the 16 setup and access paths between the CPU and its '245.
+- **At 32 MHz:**
+  - "SRAM read: address to data at the CPU" fails at −0.5 ns.
+  - "SRAM write: data setup before WE rises" falls to −2.7 ns.
+  - Every fixed path is unchanged.
+
+**The highest oscillator frequency** at which every path that a slower can repays has a margin of 0 or more:
+
+| Links on D0–D7 | Highest frequency | Binding path |
+|---|---|---|
+| 0 Ω, as built | 31.50 MHz | SRAM write: data setup before WE rises |
+| 100 Ω | 30.67 MHz | the same |
+
+So the stocked 30 MHz can covers both cases: `uv run checks/timing.py --osc 30 --set d0_series=1.7` reports 0 failing, 0 unverified and 72 pending.
+
+**What no can fixes.** Three negative margins are fixed in time:
+- the CPU '245 off before the bank byte
+- its DIR held
+- the VIA write-data hold
+
+They stay pending at every frequency. Their rescues are P3 and P4, and `board-bring-up` measures them.
 
 **Adding a path.** Add a `[[path]]` table to the figures file. Any new figure needs its source tag, and the run should show the new path's margin.
