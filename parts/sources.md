@@ -97,6 +97,57 @@ The logic is TI's parts throughout, because worst-case timing differs between ma
 - **Stored at:** `parts/ti/CD74HCT175/cd74hct175-SCHS160C.pdf`
 - **Retrieved from:** <https://www.ti.com/lit/ds/symlink/cd74hct175.pdf>
 
+#### TI-ACT74
+- **Document:** SNx4ACT74 Dual Positive-Edge-Triggered D-Type Flip-Flops (SCAS520J)
+- **Revision:** J, April 2025
+- **Stored at:** `parts/ti/SN74ACT74/sn74act74-SCAS520J.pdf`
+- **Retrieved from:** <https://www.ti.com/lit/ds/symlink/sn74act74.pdf>
+- **Pages:** printed pages 1–14 are PDF pages 1–14. The package option addendum, which gives SN74ACT74N's status, is printed "Addendum-Page 1" on PDF page 15 and is cited as p. 15.
+
+#### TI-ACT244
+- **Document:** SNx4ACT244 Octal Buffers and Drivers With 3-State Outputs (SCAS517G)
+- **Revision:** G, March 2024
+- **Stored at:** `parts/ti/SN74ACT244/sn74act244-SCAS517G.pdf`
+- **Retrieved from:** <https://www.ti.com/lit/ds/symlink/sn74act244.pdf>
+- **Pages:** printed pages 1–12 are PDF pages 1–12. The package option addendum, which gives SN74ACT244N's status, is printed "Addendum-Page 1" on PDF page 13 and is cited as p. 13.
+
+#### TI-ACT573
+- **Document:** SNx4ACT573 Octal D-Type Transparent Latches With 3-State Outputs (SCAS538G)
+- **Revision:** G, March 2024
+- **Stored at:** `parts/ti/SN74ACT573/sn74act573-SCAS538G.pdf`
+- **Retrieved from:** <https://www.ti.com/lit/ds/symlink/sn74act573.pdf>
+- **Pages:** printed pages 1–11 are PDF pages 1–11. The package option addendum, which gives SN74ACT573N's status, is printed "Addendum-Page 1" on PDF page 12 and is cited as p. 12.
+
+### The clock
+
+#### ECS-2100
+- **Document:** ECS-2100X Series 8 Pin DIP Clock Oscillator, the current datasheet of the ECS-2100 half-size can. It is marked "Not Recommended for New Designs".
+- **Revision:** none printed. The PDF was made on 6 February 2024.
+- **Stored at:** `parts/ecs/ECS-2100/ecs-2100x-2024-02-06.pdf`
+- **Retrieved from:** <https://ecsxtal.com/store/pdf/ecs-2100x.pdf>, linked as the datasheet from ECS's ECS-2100AX product pages
+- **Pages:** no page numbers are printed. Cite the PDF page, p. 1 or p. 2.
+
+#### CTS-MXO45
+- **Document:** MXO45 & MXO45HS HCMOS/TTL Clock Oscillators (DOC# 008-0258-0). It covers the full-size DIP-14 MXO45 and the half-size DIP-8 MXO45HS.
+- **Revision:** M, © 2017
+- **Stored at:** `parts/cts/MXO45/MXO45_MXO45HS-008-0258-0-RevM.pdf`
+- **Retrieved from:** <https://www.ctscorp.com/wp-content/uploads/MXO45_MXO45HS.pdf>, which redirects to <https://www.ctscorp.com/Files/DataSheets/Passives/FCP/Clock-Oscillators/clock-ocillators-MXO45_MXO45HS-datasheet.pdf>
+- **Pages:** printed as "Page N of 5"
+
+#### AB-ACH
+- **Document:** ACH Series Half Size DIP Low Voltage 5.0V Crystal Clock Oscillator
+- **Revision:** revised 15 November 2016
+- **Stored at:** `parts/abracon/ACH/ACH-2016-11-15.pdf`
+- **Retrieved from:** <https://abracon.com/Oscillators/ACH.pdf>. Abracon's product pages refuse automated requests, but the PDF is served directly.
+- **Pages:** no page numbers are printed. Cite the PDF page, p. 1 or p. 2.
+
+#### AB-ACO
+- **Document:** ACO Full Size DIP Low Voltage 5.0V Crystal Clock Oscillator
+- **Revision:** revised 20 January 2016
+- **Stored at:** `parts/abracon/ACO/ACO-2016-01-20.pdf`
+- **Retrieved from:** <https://abracon.com/Oscillators/ACO.pdf>
+- **Pages:** no page numbers are printed. Cite the PDF page, p. 1 or p. 2.
+
 ### The RTC
 
 #### NW-12887
