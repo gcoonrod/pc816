@@ -1,6 +1,6 @@
 # Design: raise the +5 V plan from 3.5 A to 5 A
 
-Source tags follow `docs/vdp-uart-guide/README.md`; keys are in `parts/sources.md`. "Power D*n*" means a decision of the archived [design-power-and-reset](../archive/2026-12-19-design-power-and-reset/design.md). The figures below come from `/private/tmp/claude-503/s/870766957060/scratchpad/p5a/scripts/plan5a.py`, run with `python3 -I`. It follows the power spike's method (`research/2026-12-19-power-parts-spike.md`, section 1.6 and "Option 1"), with one correction (D9). Every figure from it is `[inference]` unless a datasheet is cited beside it.
+Source tags follow `docs/vdp-uart-guide/README.md`; keys are in `parts/sources.md`. "Power D*n*" means a decision of the archived [design-power-and-reset](../2026-12-19-design-power-and-reset/design.md). The figures below come from `/private/tmp/claude-503/s/870766957060/scratchpad/p5a/scripts/plan5a.py`, run with `python3 -I`. It follows the power spike's method (`research/2026-12-19-power-parts-spike.md`, section 1.6 and "Option 1"), with one correction (D9). Every figure from it is `[inference]` unless a datasheet is cited beside it.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # Proposal: raise the +5 V plan from 3.5 A to 5 A
 
-Source tags follow `docs/vdp-uart-guide/README.md`. Citation keys are defined in `parts/sources.md`; any keys this change adds are filed by its tasks. "Power D*n*" and "periphery D*n*" mean decisions of the archived designs [design-power-and-reset](../archive/2026-12-19-design-power-and-reset/design.md) and [design-board-periphery](../archive/2026-12-19-design-board-periphery/design.md).
+Source tags follow `docs/vdp-uart-guide/README.md`. Citation keys are defined in `parts/sources.md`; any keys this change adds are filed by its tasks. "Power D*n*" and "periphery D*n*" mean decisions of the archived designs [design-power-and-reset](../2026-12-19-design-power-and-reset/design.md) and [design-board-periphery](../2026-12-19-design-board-periphery/design.md).
 
 ## Why
 
