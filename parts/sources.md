@@ -185,6 +185,28 @@ The logic is TI's parts throughout, because worst-case timing differs between ma
 - **Retrieved from:** <https://www.usb.org/sites/default/files/hid1_11.pdf>
 - **Pages:** printed page N is PDF page N + 10.
 
+### CPLDs (the CPLD spike, `research/2026-12-18-cpld-spike.md`)
+
+#### MC-1504
+- **Document:** ATF1504AS and ATF1504ASL High-performance Complex Programmable Logic Device (Atmel-0950P)
+- **Revision:** 0950P, March 2014
+- **Stored at:** `parts/microchip/ATF1504AS/ATF1504AS-0950P.pdf`
+- **Retrieved from:** saved by the owner in `/inbox/`. It is byte-identical (SHA-1 `9f0d57750b23711a0b96b4ff6db882f6bb67eb3f`) to <https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-0950-CPLD-ATF1504AS(L)-Datasheet.pdf>, fetched on 2026-12-18.
+- **Pages:** printed pages 1–30 are PDF pages 1–30. PDF page 31 is the unnumbered back cover.
+
+#### MC-1508
+- **Document:** ATF1508AS and ATF1508ASL High-performance Complex Programmable Logic Device (Atmel 0784)
+- **Revision:** 0784P, July 2005. A later revision exists at <https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-0784-CPLD-ATF1508AS(L)-Datasheet.pdf>, but Microchip's file handler refused automated requests on 2026-12-18. Check the AC tables and ordering codes against it.
+- **Stored at:** `parts/microchip/ATF1508AS/ATF1508AS-0784P.pdf`
+- **Retrieved from:** <https://ww1.microchip.com/downloads/en/DeviceDoc/doc0784.pdf>, on 2026-12-18
+- **Pages:** printed pages 1–30 are PDF pages 1–30. PDF page 31 is the unnumbered back cover.
+
+#### MC-1502
+- **Document:** ATF1502AS and ATF1502ASL High-performance Complex Programmable Logic Device (Atmel-0995L)
+- **Revision:** 0995L, March 2014
+- **Stored at:** `parts/microchip/ATF1502AS/ATF1502AS-0995L.pdf`
+- **Retrieved from:** <https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-0995-CPLD-ATF1502AS(L)-Datasheet.pdf>, on 2026-12-18
+
 ### Added from the owner's downloads
 
 #### MC-16V8B
