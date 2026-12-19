@@ -1,0 +1,14 @@
+GAL16V8
+CPLX16
+
+P1   B    NC   NC   NC   NC   NC   NC   NC   GND
+P11  NC   YT   YFB  NC   NC   NC   NC   NC   VCC
+
+; Fixture for the 16V8 evaluator (task 2.3): complex mode, with pins 1 and 11 as inputs.
+YT.T  = P1 * B
+YT.E  = P11
+YFB.T = YT + P11
+YFB.E = B
+
+DESCRIPTION
+Complex mode: three-state outputs, pins 1 and 11 as inputs, and feedback from a three-state output.

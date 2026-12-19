@@ -23,3 +23,13 @@ _autosave-*
 # Claude Code's personal settings in this repo (permissions, the credentials setting): never committed, including by
 # the sign-off hook's commit.
 .claude/settings.local.json
+
+# Python: the uv environment for checks/, and caches
+/.venv/
+__pycache__/
+.pytest_cache/
+
+# galette's listings, rebuilt by logic/build.sh: only the .jed files are committed (write-gal-equations design D9)
+/logic/*.fus
+/logic/*.pin
+/logic/*.chp

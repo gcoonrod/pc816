@@ -1,0 +1,15 @@
+GAL16V8
+REG16
+
+CLK  A    B    C    NC   NC   NC   NC   NC   GND
+OE   NC   NC   NC   NC   YC   QN   Q1   Q0   VCC
+
+; Fixture for the 16V8 evaluator (task 2.3): registered mode, pin 1 the clock and pin 11 the output enable.
+Q0.R  = /Q0
+Q1.R  = Q1 * /Q0 + /Q1 * Q0
+/QN.R = A
+YC.T  = Q0 * B
+YC.E  = C
+
+DESCRIPTION
+Registered mode: a 2-bit counter, an active-low register, and a combinational output with its own enable.

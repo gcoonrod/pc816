@@ -1,0 +1,16 @@
+# PC816's host-side checks (checks/), run with uv. The repo has no Python package of its own.
+[project]
+name = "pc816-checks"
+version = "0.1.0"
+description = "Host-side checks for PC816: the timing budget and its tests"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["checks"]

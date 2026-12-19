@@ -11,8 +11,8 @@ I want to design, build, and program a personal computer that is roughly equival
 - HID: PS2 Keyboard and Mouse support
 - Timekeeping: Parallel RTC with battery backup
 - Memory Map: 64K System ROM, 512K RAM, Basic ROM, space for RAM expansion, MMIO
-- >= 4MHz System Clock
-- Storage: IDE (CF Card) behind VIA (WDC 65C22S) to avoid wait-states
+- 8MHz System Clock, with RDY wait-states for slow devices (decided in the define-system-architecture change)
+- Storage: IDE (CF Card) in 8-bit True IDE mode on the buffered I/O bus (decided in the define-system-architecture change)
 - Sound: PC Speaker (Beep)
 - GPIO: 25 pin parallel port
 

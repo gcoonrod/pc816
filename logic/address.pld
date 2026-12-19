@@ -1,0 +1,33 @@
+GAL22V10
+ADDRESS
+
+A15  A14  A13  A12  A11  A10  A9   A8   A7   A6   A5   GND
+VDA  CS2B R1   R0   DC2  DC1  DC0  NC   NC   NC   VPA  VCC
+
+; PC816 address GAL, ATF22V10C-7PX. Implements write-gal-equations design D1 and D2.
+;
+; Pins (logic/README.md has the full table):
+;   1-11 A15-A5  in   the CPU's A15-A5
+;  13    VDA     in   the CPU's VDA
+;  23    VPA     in   the CPU's VPA
+;  14    CS2B    out  both VIAs' CS2B (low selects), through the VIA select buffer
+;  15-16 R1 R0   out  the region code, to the memory GAL
+;  17-19 DC2-DC0 out  the device code, to the wait-state GAL and the I/O latch
+;
+; It sees only the CPU's own pins, so its outputs settle before the bank byte does.
+; - CS2B is low for a data access (VDA) to $xx:DF00-$xx:DF1F, the VIA range, in any bank.
+; - R1 R0: 00 no memory cycle (VDA and VPA low) or a data access to the VIA range; 01 a memory cycle at
+;   $0000-$DDFF; 10 one at $DE00-$DFFF outside the VIA range; 11 one at $E000-$FFFF.
+; - DC2-DC0, for data accesses only: A7-A5 in page $DF, except 000 for the VIA range and the reserved
+;   $DFE0-$DFFF; 111 for page $DE; 000 anywhere else. The bank is applied by the wait-state GAL.
+; In the terms below, A15-A9 = 1101111 is pages $DE-$DF, and A8 then picks $DF (1) or $DE (0).
+
+/CS2B = VDA * A15 * A14 * /A13 * A12 * A11 * A10 * A9 * A8 * /A7 * /A6 * /A5
+R1 = VDA * A15 * A14 * A13 + VPA * A15 * A14 * A13 + VPA * /VDA * A15 * A14 * /A13 * A12 * A11 * A10 * A9 + VDA * A15 * A14 * /A13 * A12 * A11 * A10 * A9 * /A8 + VDA * A15 * A14 * /A13 * A12 * A11 * A10 * A9 * A7 + VDA * A15 * A14 * /A13 * A12 * A11 * A10 * A9 * A6 + VDA * A15 * A14 * /A13 * A12 * A11 * A10 * A9 * A5
+/R0 = /VDA * /VPA + A15 * A14 * /A13 * A12 * A11 * A10 * A9
+DC2 = VDA * A15 * A14 * /A13 * A12 * A11 * A10 * A9 * A8 * A7 * /A6 + VDA * A15 * A14 * /A13 * A12 * A11 * A10 * A9 * A8 * A7 * /A5 + VDA * A15 * A14 * /A13 * A12 * A11 * A10 * A9 * /A8
+DC1 = VDA * A15 * A14 * /A13 * A12 * A11 * A10 * A9 * A8 * A6 * /A7 + VDA * A15 * A14 * /A13 * A12 * A11 * A10 * A9 * A8 * A6 * /A5 + VDA * A15 * A14 * /A13 * A12 * A11 * A10 * A9 * /A8
+DC0 = VDA * A15 * A14 * /A13 * A12 * A11 * A10 * A9 * A8 * A5 * /A7 + VDA * A15 * A14 * /A13 * A12 * A11 * A10 * A9 * A8 * A5 * /A6 + VDA * A15 * A14 * /A13 * A12 * A11 * A10 * A9 * /A8
+
+DESCRIPTION
+PC816 address GAL. logic/README.md gives the pinout.

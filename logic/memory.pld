@@ -1,0 +1,48 @@
+GAL22V10
+MEMORY
+
+PHI2 A16  A17  A18  A19  A20  A21  A22  A23  R1   R0   GND
+RWB  RAM0OE RAM0WE RAM1OE RAM1WE FLASHCE FLASHOE ROMSEL BANK0 BOOTWIN L VCC
+
+; PC816 memory GAL, ATF22V10C-7PX. Implements write-gal-equations design D1, D2 and D11.
+;
+; Pins (logic/README.md has the full table):
+;   1    PHI2     in   PHI2, from '244 #1
+;   2-9  A16-A23  in   the bank latch's outputs
+;  10-11 R1 R0    in   the address GAL's region code
+;  13    RWB      in   the CPU's RWB
+;  14    RAM0OE   out  /OE of the RAM for banks $00-$07
+;  15    RAM0WE   out  /WE of the RAM for banks $00-$07
+;  16    RAM1OE   out  /OE of the RAM for banks $08-$0F
+;  17    RAM1WE   out  /WE of the RAM for banks $08-$0F
+;  18    FLASHCE  out  the flash's /CE, and the wait-state GAL's flash class
+;  19    FLASHOE  out  the flash's /OE
+;  20    ROMSEL   out  the slot's /ROMSEL, and the wait-state GAL's ROM-window class
+;  21    BANK0    out  high for bank $00, to the wait-state GAL
+;  22    BOOTWIN  out  high for a memory cycle at $00:E000-$00:FFFF, to the boot GAL
+;  23    L        in   the wait-state GAL's L: low from a quarter into a waited access's first cycle until
+;                        just after its last PHI2 fall
+;
+; Every output but BANK0 and BOOTWIN is active low. B is A16-A23; B < $08 is A19-A23 all low.
+; - RAM 0: B < $08 with region 01, or B < $08, region not 00, and B not $00 (A16-A18 not all low).
+; - RAM 1: $08 <= B < $10 and region not 00.
+; - FLASHCE: B >= $F8 and region not 00, or a read (RWB high) of the boot window. A write to the boot window
+;   selects nothing.
+; - ROMSEL: $F0 <= B < $F8 and region not 00.
+; Each /WE adds RWB low and PHI2 high. Each /OE adds RWB high and PHI2 high, so a memory drives the
+; system data bus only while PHI2 is high, and every hand-off on it has a gap (design D11). The
+; flash's /OE repeats each term with /L in place of PHI2, so it stays on through the flash's wait. L
+; doesn't change at W1's rise, where PHI2 does, so the two copies hand over without a hazard.
+
+/RAM0OE = PHI2 * RWB * /A23 * /A22 * /A21 * /A20 * /A19 * /R1 * R0 + PHI2 * RWB * /A23 * /A22 * /A21 * /A20 * /A19 * R1 * A18 + PHI2 * RWB * /A23 * /A22 * /A21 * /A20 * /A19 * R1 * A17 + PHI2 * RWB * /A23 * /A22 * /A21 * /A20 * /A19 * R1 * A16
+/RAM0WE = PHI2 * /RWB * /A23 * /A22 * /A21 * /A20 * /A19 * /R1 * R0 + PHI2 * /RWB * /A23 * /A22 * /A21 * /A20 * /A19 * R1 * A18 + PHI2 * /RWB * /A23 * /A22 * /A21 * /A20 * /A19 * R1 * A17 + PHI2 * /RWB * /A23 * /A22 * /A21 * /A20 * /A19 * R1 * A16
+/RAM1OE = PHI2 * RWB * /A23 * /A22 * /A21 * /A20 * A19 * R1 + PHI2 * RWB * /A23 * /A22 * /A21 * /A20 * A19 * R0
+/RAM1WE = PHI2 * /RWB * /A23 * /A22 * /A21 * /A20 * A19 * R1 + PHI2 * /RWB * /A23 * /A22 * /A21 * /A20 * A19 * R0
+/FLASHCE = A23 * A22 * A21 * A20 * A19 * R1 + A23 * A22 * A21 * A20 * A19 * R0 + RWB * /A23 * /A22 * /A21 * /A20 * /A19 * /A18 * /A17 * /A16 * R1 * R0
+/FLASHOE = PHI2 * RWB * A23 * A22 * A21 * A20 * A19 * R1 + PHI2 * RWB * A23 * A22 * A21 * A20 * A19 * R0 + PHI2 * RWB * /A23 * /A22 * /A21 * /A20 * /A19 * /A18 * /A17 * /A16 * R1 * R0 + /L * RWB * A23 * A22 * A21 * A20 * A19 * R1 + /L * RWB * A23 * A22 * A21 * A20 * A19 * R0 + /L * RWB * /A23 * /A22 * /A21 * /A20 * /A19 * /A18 * /A17 * /A16 * R1 * R0
+/ROMSEL = A23 * A22 * A21 * A20 * /A19 * R1 + A23 * A22 * A21 * A20 * /A19 * R0
+BANK0 = /A23 * /A22 * /A21 * /A20 * /A19 * /A18 * /A17 * /A16
+BOOTWIN = /A23 * /A22 * /A21 * /A20 * /A19 * /A18 * /A17 * /A16 * R1 * R0
+
+DESCRIPTION
+PC816 memory GAL. logic/README.md gives the pinout.
