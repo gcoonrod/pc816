@@ -1,6 +1,6 @@
 # Proposal: design the power supply, the reset circuit and the connector protection
 
-Source tags follow `docs/vdp-uart-guide/README.md`. Citation keys are defined in `parts/sources.md` and the guide's `sources.md`; the keys this change adds (`TI-LM2676`, `TI-LM2678`, `TR-TSR3`, `MX-DS1813`, `TI-TL7705A`, `MC-MCP130`, `TI-MAX232E`, and the parts spike's keys) are filed by its tasks. "Arch D*n*" and "GAL D*n*" mean decisions of the archived designs [define-system-architecture](../archive/2026-12-18-define-system-architecture/design.md) and [write-gal-equations](../archive/2026-12-18-write-gal-equations/design.md).
+Source tags follow `docs/vdp-uart-guide/README.md`. Citation keys are defined in `parts/sources.md` and the guide's `sources.md`; the keys this change adds (`TI-LM2676`, `TI-LM2678`, `TR-TSR3`, `MX-DS1813`, `TI-TL7705A`, `MC-MCP130`, `TI-MAX232E`, and the parts spike's keys) are filed by its tasks. "Arch D*n*" and "GAL D*n*" mean decisions of the archived designs [define-system-architecture](../2026-12-18-define-system-architecture/design.md) and [write-gal-equations](../2026-12-18-write-gal-equations/design.md).
 
 ## Why
 
