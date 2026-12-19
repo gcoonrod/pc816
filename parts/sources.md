@@ -16,6 +16,8 @@ These are defined in the guide's [sources.md](../docs/vdp-uart-guide/sources.md)
 | TI-9118 | TMS9118/9128/9129 Data Manual, section 4 | `ti/TMS9118/TMS9118-datasheetarchive.pdf` |
 | TI-DM | TMS9918A/TMS9928A/TMS9929A Video Display Processors Data Manual | `ti/TMS9918A/TMS9918A-28A-29A-data-manual-Nov82.pdf` |
 | TI-HCT245 | SN74HCT245 Octal Bus Transceivers (SCLS020H) | `ti/SN74HCT245/sn74hct245.pdf` |
+| TI-HCT14 | CD74HCT14 High-Speed CMOS Logic Hex Schmitt-Triggered Inverter (SCHS402) | `ti/CD74HCT14/cd74hct14.pdf` |
+| MCHP-4809 | ATmega4808/4809 Data Sheet (DS40002173A) | `microchip/ATmega4809/ATmega4808-4809-DS40002173.pdf` |
 | IBM-CTL | IBM PS/2 Hardware Interface Technical Reference: Keyboard and Auxiliary Device Controller | `ibm/PS2/ibm_hitrc07.pdf` |
 | IBM-KBD | IBM PS/2 Hardware Interface Technical Reference: Keyboards (101- and 102-Key) | `ibm/PS2/ibm_hitrc11.pdf` |
 
@@ -392,3 +394,252 @@ The logic is TI's parts throughout, because worst-case timing differs between ma
 - **Revision:** a web printout made in 2017, not a formal datasheet
 - **Stored at:** `parts/boyd/576802B00000G/576802B00000G-aavid-printout-2017.pdf`
 - **Retrieved from:** Farnell's copy, <https://www.farnell.com/datasheets/2552796.pdf>, on 2026-12-19. Boyd's site refuses automated requests.
+
+### Board periphery (`design-board-periphery`)
+
+Filed from the spike `research/2026-12-19-periphery-parts-spike.md`, which records each file's SHA-256. Parts the owner didn't choose are filed as alternates, because the spike cites them. Where no page number is printed, an entry says to cite the PDF page.
+
+#### NC-182-113
+- **Document:** 182-YYY-113RYY1, right-angle 0.318 in male economy D-sub (NorComp), the drawing for the DE-9 182-009-113R531
+- **Revision:** Rev 16; the PDF was modified 2026-04-14
+- **Stored at:** `parts/norcomp/182-113/182-yyy-113Ryy1-rev16.pdf`
+- **Retrieved from:** <https://content.norcomp.net/rohspdfs/Connectors/18Y/182/182-yyy-113Ryy1.pdf>, on 2026-12-19
+- **Pages:** a drawing of two sheets, cited as pp. 1 and 2
+
+#### NC-182-213
+- **Document:** 182-YYY-213RYY1, right-angle 0.318 in female economy D-sub (NorComp), the drawing for the DB-25 182-025-213R531
+- **Revision:** Rev 18; the PDF was modified 2026-04-14
+- **Stored at:** `parts/norcomp/182-213/182-yyy-213Ryy1-rev18.pdf`
+- **Retrieved from:** <https://content.norcomp.net/rohspdfs/Connectors/18Y/182/182-yyy-213Ryy1.pdf>, on 2026-12-19
+- **Pages:** a drawing of two sheets, cited as pp. 1 and 2
+
+#### KY-KMDGX66
+- **Document:** KMDGX-6S/6S-S4N stacked 6/6 mini-DIN, fully shielded (Kycon); not chosen
+- **Revision:** B10, 04/25/19
+- **Stored at:** `parts/kycon/KMDGX-6S-6S-S4N/KMDGX-6S-6S-S4N-revB10.pdf`
+- **Retrieved from:** <https://www.kycon.com/Pub_Eng_Draw/KMDGX-6S-6S-S4N.pdf>, on 2026-12-19
+- **Pages:** one unnumbered sheet, cited as p. 1
+
+#### SS-MDSM
+- **Document:** MD-SM Series Mini-DIN Connector (Same Sky), which covers the MD-60SM
+- **Revision:** 1.09, 09/12/2024
+- **Stored at:** `parts/samesky/MD-SM/md-sm-rev1.09.pdf`
+- **Retrieved from:** <https://www.sameskydevices.com/product/resource/md-sm.pdf>, on 2026-12-19
+- **Pages:** printed as "page N of 5"
+
+#### SS-RCJ01
+- **Document:** RCJ-01 Series RCA Jack (Same Sky), which covers the RCJ-014
+- **Revision:** 1.06, 08/12/2026
+- **Stored at:** `parts/samesky/RCJ-01/rcj-01-rev1.06.pdf`
+- **Retrieved from:** <https://www.sameskydevices.com/product/resource/rcj-01.pdf>, on 2026-12-19
+- **Pages:** printed as "page N of 3"
+
+#### ED-395
+- **Document:** 345/395 Series Card Edge Connectors, 0.100 in pitch, ordering guide and drawing (EDAC)
+- **Revision:** none printed; the PDF was made 2020-08-31
+- **Stored at:** `parts/edac/345-395/edac-345-395-ordering-guide.pdf`
+- **Retrieved from:** <https://files.edac.net/edac/content/series/og/English/EDAC%20345%20395%20Series%20Card%20Edge%20Connectors%20English%20Ordering%20Guide.pdf>, on 2026-12-19
+- **Pages:** no numbers are printed. Cite the PDF page, pp. 1–3.
+
+#### SU-C10881
+- **Document:** Sullins drawing C10881, Edgecard .100 CC LP, which covers the EBC22DRXH; not chosen
+- **Revision:** P, 2/1/2024
+- **Stored at:** `parts/sullins/EBC/C10881-revP.pdf`
+- **Retrieved from:** <https://drawings-pdf.s3.amazonaws.com/C10881.pdf>, on 2026-12-19
+- **Pages:** a drawing of three sheets, cited as pp. 1–3
+
+#### SU-SBH11
+- **Document:** Sullins catalog page, .100 in Shrouded (Box) Headers, SBH11 Series
+- **Revision:** catalog page 122; the PDF was modified 2018-10-17
+- **Stored at:** `parts/sullins/SBH11/sbh11-catalog-p122.pdf`
+- **Retrieved from:** <https://s3.amazonaws.com/catalogspreads-pdf/PAGE122%20.100%20SBH11%20SERIES%20MALE%20BOX%20HDR%20ST%20RA%20SMT.pdf>, on 2026-12-19
+- **Pages:** one page, printed as catalog p. 122 and cited as p. 122
+
+#### SU-PREC
+- **Document:** Sullins drawing 11635, Header Male .100 in Pitch, Straight, which covers the PREC003SAAN-RC
+- **Revision:** B, 08/04/2011
+- **Stored at:** `parts/sullins/PREC/prec-11635-revB.pdf`
+- **Retrieved from:** DigiKey's copy, <https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/2585/z%20RzCzzzSzzN-RC%2C%20ST%2C11635-B.pdf>, on 2026-12-19
+- **Pages:** one sheet, cited as p. 1
+
+#### ES-PS1024
+- **Document:** PS1024 Panel Mount Push Button Switches (E-Switch)
+- **Revision:** none printed; the PDF was modified 2025-01-16
+- **Stored at:** `parts/e-switch/PS1024/ps1024.pdf`
+- **Retrieved from:** DigiKey's copy, <https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6531/141_E_Switch_PS1024-1165682.pdf>, on 2026-12-19
+- **Pages:** one unnumbered page, cited as p. 1
+
+#### TE-EIS
+- **Document:** Economy Interconnection Series (EIS) Connectors brochure (TE Connectivity)
+- **Revision:** 1-1773972-5, 03/19
+- **Stored at:** `parts/te/EIS/eis-brochure-1-1773972-5.pdf`
+- **Retrieved from:** a distributor's mirror, <https://zoro.com/static/cms/enhanced_pdf/Waldom%20Electronics_ENGxxDSxx1xx1773972xx5xxEISxxConnectorsxxBrochurexx0319xxab15c7.pdf>, on 2026-12-19. te.com refused.
+- **Pages:** printed pages 2–4 are PDF pages 2–4; page 1, the cover, is unnumbered
+
+#### TE-EIHDR
+- **Document:** AMP catalog 1242174, EI Series Post Headers (Board Applied), vertical 2.5 mm
+- **Revision:** issued 6-98
+- **Stored at:** `parts/te/EI-post-headers/amp-1242174-ei-post-headers-1998.pdf`
+- **Retrieved from:** DigiKey's copy, <https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/2590/Post%20Headers%20%28Board%20Applied%29.pdf>, on 2026-12-19
+- **Pages:** one page, printed as catalog p. 8 and cited as p. 8. A scan with no text layer: read it as an image.
+
+#### 3M-3417
+- **Document:** 3M .100 × .100 in Wiremount Socket for .050 in pitch cable, 3000 Series, which covers the 3417-7640 and names the 3435-0 keying plug
+- **Revision:** TS-0718-04, September 17, 1999. A newer 3M copy exists but refused.
+- **Stored at:** `parts/3m/3417/ts-0718-04-1999.pdf`
+- **Retrieved from:** a mirror at CERN, <https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/3000%20series%20-%20Wiremont%20socket%20-%203M.pdf>, on 2026-12-19. 3M refused.
+- **Pages:** two sheets, cited as pp. 1 and 2
+
+#### 3M-3365
+- **Document:** 3M Round Conductor Flat Cable, .050 in, 28 AWG stranded, PVC, 3365 Series
+- **Revision:** TS-0080-15, December 12, 2006
+- **Stored at:** `parts/3m/3365/ts-0080-15-2006.pdf`
+- **Retrieved from:** Farnell's copy, <https://www.farnell.com/datasheets/190363.pdf>, on 2026-12-19. 3M refused. Sections 1.1 and 1.4 of the spike downloaded it separately; the two copies are byte-identical.
+- **Pages:** sheets 1 and 2 are PDF pages 1 and 2; PDF page 3 is 3M's notice
+
+#### SAM-HCSD
+- **Document:** HCMD, HCMS, HCSD and HCSS series .100 in IDC sockets and cable assemblies (Samtec); not chosen
+- **Revision:** F-226 WEB, 14MAY26
+- **Stored at:** `parts/samtec/HCSD/hcsd-F-226-14may26.pdf`
+- **Retrieved from:** <https://suddendocs.samtec.com/catalog_english/hcsd.pdf>, on 2026-12-19
+- **Pages:** no numbers are printed. Cite the PDF page, pp. 1 and 2.
+
+#### MESA-CFADPT
+- **Document:** CFADPT-CS Compact Flash Adapter (Mesa Electronics)
+- **Revision:** "8-05" (August 2005), in the footer
+- **Stored at:** `parts/mesa/CFADPT-CS/cfadptcs-8-05.pdf`
+- **Retrieved from:** <https://www.mesanet.com/pdf/diskcard/cfadptcsds.pdf>, linked as the datasheet from <https://www.mesanet.com/diskcardinfo.html>, on 2026-12-19
+- **Pages:** no numbers are printed. Cite the PDF page, p. 1 or p. 2.
+
+#### TI-LM386
+- **Document:** LM386 Low Voltage Audio Power Amplifier (SNAS545D)
+- **Revision:** D, May 2004, revised August 2023. The package addendum is dated 9-Nov-2025.
+- **Stored at:** `parts/ti/LM386/lm386-SNAS545D.pdf`
+- **Retrieved from:** <https://www.ti.com/lit/ds/symlink/lm386.pdf>, on 2026-12-19
+- **Pages:** printed pages 1–21 are PDF pages 1–21. The package option addendum, which gives LM386N-1/NOPB's status, is PDF page 22 and is cited as PDF p. 22. PDF pages 24–34 are unnumbered drawings.
+
+#### TI-HCT125
+- **Document:** SNx4HCT125 Quadruple Bus Buffer Gates With 3-State Outputs (SCLS069G)
+- **Revision:** G, revised October 2022. The package addendum is dated 9-Nov-2025.
+- **Stored at:** `parts/ti/SN74HCT125/sn74hct125-SCLS069G.pdf`
+- **Retrieved from:** <https://www.ti.com/lit/ds/symlink/sn74hct125.pdf>, on 2026-12-19
+- **Pages:** printed pages 1–10 are PDF pages 1–10. The package option addendum, which gives SN74HCT125N's status, is PDF page 11 and is cited as PDF p. 11. Its VOL row is printed at VCC = 5.5 V, likely a table error (the spike's section 1.3).
+
+#### ON-2N4401
+- **Document:** 2N4401 / MMBT4401 NPN General-Purpose Amplifier (onsemi, ex-Fairchild), which lists 2N4401BU, TA, TAR, TF and TFR
+- **Revision:** MMBT4401/D, Rev. 2, September 2017
+- **Stored at:** `parts/onsemi/2N4401/mmbt4401-d-rev2.pdf`
+- **Retrieved from:** <https://www.onsemi.com/pdf/datasheet/mmbt4401-d.pdf>, on 2026-12-19
+- **Pages:** printed page N is PDF page N + 1. PDF page 1 is onsemi's cover, and printed page 1, unnumbered, is PDF page 2.
+
+#### ON-2N3904
+- **Document:** 2N3904 NPN General-Purpose Amplifier (onsemi), which lists 2N3904BU, TA, TAR and TF; the alternate
+- **Revision:** 2N3904/D, Rev. 3, October 2024
+- **Stored at:** `parts/onsemi/2N3904/2n3904-d-rev3.pdf`
+- **Retrieved from:** <https://www.onsemi.com/pdf/datasheet/2n3904-d.pdf>, on 2026-12-19
+
+#### VS-1N4148
+- **Document:** 1N4148 Small Signal Fast Switching Diodes (Vishay Semiconductors), document 81857
+- **Revision:** 1.6, 07-Nov-2024
+- **Stored at:** `parts/vishay/1N4148/1n4148-81857-rev1.6.pdf`
+- **Retrieved from:** <https://www.vishay.com/docs/81857/1n4148.pdf>, on 2026-12-19
+
+#### ON-1N4148
+- **Document:** Small Signal Diode, 1N91x, 1N4x48, FDLL914, FDLL4x48 (onsemi); the alternate
+- **Revision:** 1N914/D, Rev. 6, September 2024
+- **Stored at:** `parts/onsemi/1N4148/1n914-d-rev6.pdf`
+- **Retrieved from:** <https://www.onsemi.com/pdf/datasheet/1n914-d.pdf>, on 2026-12-19
+
+#### SS-CMS40558N
+- **Document:** CMS-40558N-L152 Speaker (Same Sky)
+- **Revision:** 1.05, 02/26/2025
+- **Stored at:** `parts/samesky/CMS-40558N-L152/cms-40558n-l152-rev1.05.pdf`
+- **Retrieved from:** <https://www.sameskydevices.com/product/resource/cms-40558n-l152.pdf>, on 2026-12-19
+- **Pages:** printed as "page N of 5"
+
+#### PUI-AS04008PR
+- **Document:** AS04008PR-WR-R Speaker (PUI Audio); the alternate
+- **Revision:** C, 9/26/2013
+- **Stored at:** `parts/pui/AS04008PR-WR-R/as04008pr-wr-r-revC.pdf`
+- **Retrieved from:** <https://puiaudio.com/file/specs-AS04008PR-WR-R.pdf>, on 2026-12-19
+- **Pages:** one sheet, printed "1/1" and cited as p. 1
+
+#### BO-3386
+- **Document:** 3386 3/8 in Square Trimpot Trimming Potentiometer (Bourns)
+- **Revision:** REV. 12/26
+- **Stored at:** `parts/bourns/3386/3386-rev12-26.pdf`
+- **Retrieved from:** <https://www.bourns.com/docs/Product-Datasheets/3386.pdf>, on 2026-12-19
+- **Pages:** no numbers are printed. Cite the PDF page, pp. 1–4.
+
+#### BO-3362
+- **Document:** 3362 1/4 in Square Trimpot Trimming Potentiometer (Bourns); the alternate
+- **Revision:** REV. 03/25
+- **Stored at:** `parts/bourns/3362/3362-rev03-25.pdf`
+- **Retrieved from:** <https://www.bourns.com/docs/Product-Datasheets/3362.pdf>, on 2026-12-19
+- **Pages:** no numbers are printed. Cite the PDF page, pp. 1–3.
+
+#### IBM-PA
+- **Document:** IBM Personal Computer *Technical Reference, Options and Adapters, Volume 2*: the "Printer Adapter" module
+- **Revision:** Revised Edition, April 1984
+- **Stored at:** `parts/ibm/OptionsAdapters/oa2-1984-printer-adapter.pdf`: pages 254–265 of the volume's PDF, extracted. The whole volume's SHA-256 is `b5bf24ea3e63082d5c637db8b08469c6d4929b4b9f6b7b24c7a211338b42a15f`.
+- **Retrieved from:** bitsavers, <http://bitsavers.org/pdf/ibm/pc/cards/Technical_Reference_Options_and_Adapters_Volume_2_Apr84.pdf>, on 2026-12-19
+- **Pages:** an extract of the volume's PDF pages 254–265, the module only. Printed page N is the extract's PDF page N + 2. A scan with an OCR layer; read tables and figures from page images.
+
+#### IBM-ATSP
+- **Document:** The same volume: the "Personal Computer AT Serial/Parallel Adapter" module, its parallel-port pages
+- **Revision:** the module's pages are dated August 31, 1984
+- **Stored at:** `parts/ibm/OptionsAdapters/oa2-1984-at-serial-parallel-pp20-25.pdf`: pages 517–522 of the volume's PDF, extracted. The whole volume's SHA-256 is `b5bf24ea3e63082d5c637db8b08469c6d4929b4b9f6b7b24c7a211338b42a15f`.
+- **Retrieved from:** the same file as `IBM-PA`, on 2026-12-19
+- **Pages:** an extract of the volume's PDF pages 517–522, which are the module's printed pages 20–25: printed page N is the extract's PDF page N − 19. A scan with an OCR layer.
+
+#### IBM-GP
+- **Document:** IBM Personal Computer *Technical Reference, Options and Adapters, Volume 1*: the "Graphics Printer" module, its interface pages
+- **Revision:** Revised Edition, April 1984
+- **Stored at:** `parts/ibm/OptionsAdapters/oa1-1984-graphics-printer-pp29-31.pdf`: pages 130–132 of the volume's PDF, extracted. The whole volume's SHA-256 is `21586244cfbab7cfa47f1c89b63e44c392af03c883eb693c6cd6680c82ccf98c`.
+- **Retrieved from:** bitsavers, <http://bitsavers.org/pdf/ibm/pc/cards/Technical_Reference_Options_and_Adapters_Volume_1_Apr84.pdf>, on 2026-12-19
+- **Pages:** an extract of the volume's PDF pages 130–132, which are the module's printed pages 29–31: printed page N is the extract's PDF page N − 28. A scan with an OCR layer.
+
+#### T13-ATA6
+- **Document:** Working Draft T13/1410D, AT Attachment with Packet Interface – 6 (ATA/ATAPI-6)
+- **Revision:** Revision 3a, 14 December 2001. Revision 3b, the last draft, wasn't found.
+- **Stored at:** `parts/t13/ATA6/ata-atapi-6-d1410r3a.pdf`
+- **Retrieved from:** MIT's course mirror, <https://pdos.csail.mit.edu/6.828/2018/readings/hardware/ATA-d1410r3a.pdf>, on 2026-12-19
+- **Pages:** printed page N is PDF page N + 14, checked at pp. 11–20 and 396–403. The front matter is numbered in roman numerals.
+
+#### IN-ATX12V
+- **Document:** ATX12V Power Supply Design Guide (Intel)
+- **Revision:** Version 2.2, March 2005
+- **Stored at:** `parts/intel/ATX12V/atx12v-psdg-2.2.pdf`
+- **Retrieved from:** a mirror, <https://xDevs.com/doc/xDevs.com/Neutron/pdf/ATX12V_PSDG_2_2_public_br2.pdf>, on 2026-12-19
+
+#### TE-171826
+- **Document:** TE customer drawing C-171826, Post Header Assy (H), EI Series Connector: the right-angle header
+- **Revision:** R4, 30 Mar 2023
+- **Stored at:** `parts/te/171826/c-171826-R4.pdf`
+- **Retrieved from:** TE's document server, <https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocNm=171826&DocType=Customer+Drawing&DocLang=English>, on 2026-12-19, through a web-fetch tool, since te.com refused curl
+- **Pages:** one sheet, cited as p. 1
+
+#### TE-171822
+- **Document:** TE customer drawing C-171822, Housing, AMP EI Series Connector
+- **Revision:** L5, 20 Jan 2026
+- **Stored at:** `parts/te/171822/c-171822-L5.pdf`
+- **Retrieved from:** TE's document server, the same URL as `TE-171826` with `DocNm=171822`, on 2026-12-19, through a web-fetch tool
+- **Pages:** one sheet, cited as p. 1
+
+#### MC-SNAP
+- **Document:** MPLAB Snap In-Circuit Debugger User's Guide (Microchip, DS50002787C)
+- **Revision:** C, 2020
+- **Stored at:** `parts/microchip/SNAP/snap-users-guide-DS50002787C.pdf`
+- **Retrieved from:** <http://ww1.microchip.com/downloads/en/DeviceDoc/50002787C.pdf>, on 2026-12-19
+
+#### MC-PK4
+- **Document:** MPLAB PICkit 4 In-Circuit Debugger User's Guide (Microchip, DS50002751H)
+- **Revision:** H, 2023; the copy is footed "Draft User Guide"
+- **Stored at:** `parts/microchip/PICkit4/pickit4-users-guide-DS50002751H.pdf`
+- **Retrieved from:** SparkFun's mirror, <https://cdn.sparkfun.com/assets/6/4/5/3/9/MPLAB-PICkit-4-In-Circuit-Debugger-Users-Guide-DS50002751.pdf>, on 2026-12-19. microchip.com refused.
+
+#### MC-PK5
+- **Document:** MPLAB PICkit 5 In-Circuit Debugger User's Guide (Microchip, DS-50003525B)
+- **Revision:** B, 2024
+- **Stored at:** `parts/microchip/PICkit5/pickit5-users-guide-DS50003525B.pdf`
+- **Retrieved from:** <http://ww1.microchip.com/downloads/aemDocuments/documents/DEV/ProductDocuments/UserGuides/MPLAB-PICkit-5-In-Circuit-Debugger-Users-Guide-50003525.pdf>, on 2026-12-19
