@@ -1,6 +1,6 @@
 # Proposal: design the audio path, the video output, the parallel and serial ports, and every connector
 
-Source tags follow `docs/vdp-uart-guide/README.md`. Citation keys are defined in `parts/sources.md` and the guide's `sources.md`. The keys for the parts this change adds are filed by its parts spike. "Arch D*n*", "GAL D*n*" and "power D*n*" mean decisions of the archived designs [define-system-architecture](../archive/2026-12-18-define-system-architecture/design.md), [write-gal-equations](../archive/2026-12-18-write-gal-equations/design.md) and [design-power-and-reset](../archive/2026-12-19-design-power-and-reset/design.md).
+Source tags follow `docs/vdp-uart-guide/README.md`. Citation keys are defined in `parts/sources.md` and the guide's `sources.md`. The keys for the parts this change adds are filed by its parts spike. "Arch D*n*", "GAL D*n*" and "power D*n*" mean decisions of the archived designs [define-system-architecture](../2026-12-18-define-system-architecture/design.md), [write-gal-equations](../2026-12-18-write-gal-equations/design.md) and [design-power-and-reset](../2026-12-19-design-power-and-reset/design.md).
 
 ## Why
 

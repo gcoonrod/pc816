@@ -1,6 +1,6 @@
 # The board's periphery: audio, video, the ports and the connectors
 
-**Status:** the hardware record of the change `design-board-periphery`, for the schematic change to draw from, beside [power-and-reset.md](power-and-reset.md) and [logic/README.md](../logic/README.md). The decisions and their reasons are in the change's [design](../openspec/changes/design-board-periphery/design.md) ("D*n*" below). The parts research, the owner's choices and every citation checked are in [the parts spike](../research/2026-12-19-periphery-parts-spike.md).
+**Status:** the hardware record of the change `design-board-periphery`, for the schematic change to draw from, beside [power-and-reset.md](power-and-reset.md) and [logic/README.md](../logic/README.md). The decisions and their reasons are in the change's [design](../openspec/changes/archive/2026-12-19-design-board-periphery/design.md) ("D*n*" below). The parts research, the owner's choices and every citation checked are in [the parts spike](../research/2026-12-19-periphery-parts-spike.md).
 
 **Sources.** Tags follow `docs/vdp-uart-guide/README.md`. Keys are in [parts/sources.md](../parts/sources.md) and the guide's [sources.md](../docs/vdp-uart-guide/sources.md). The arithmetic is in `/private/tmp/claude-503/s/870766957060/scratchpad/hw2/periph.py`, run with `python3 -I`. It lives in the session's scratchpad, not the repo, so each figure here gives its inputs beside it.
 
