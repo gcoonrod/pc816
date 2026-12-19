@@ -2,7 +2,7 @@
 
 **Status:** approved by the owner on 2026-12-18 [decided: owner, 2026-12-18]. The approval covers the design, the timing budget and the `system-bus` spec delta, with the additions made while applying it. The same day the owner decided P1–P6, the level fixes (D7), the CPU '245's DIR (D2), the oscillator stock (D8) and the probe header's PHI2 (D5) [decided: owner].
 
-Source tags follow `docs/vdp-uart-guide/README.md`. Keys are in `parts/sources.md` and the guide's `sources.md`. "Arch D*n*" means decision D*n* of the archived architecture design, [define-system-architecture/design.md](../archive/2026-12-18-define-system-architecture/design.md). "The spike" means [research/2026-12-18-slow-clock-spike.md](../../../research/2026-12-18-slow-clock-spike.md).
+Source tags follow `docs/vdp-uart-guide/README.md`. Keys are in `parts/sources.md` and the guide's `sources.md`. "Arch D*n*" means decision D*n* of the archived architecture design, [define-system-architecture/design.md](../2026-12-18-define-system-architecture/design.md). "The spike" means [research/2026-12-18-slow-clock-spike.md](../../../../research/2026-12-18-slow-clock-spike.md).
 
 ## Context
 

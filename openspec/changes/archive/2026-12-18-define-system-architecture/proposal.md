@@ -4,7 +4,7 @@ Source tags follow `docs/vdp-uart-guide/README.md`; citation keys are defined in
 
 ## Why
 
-PC816 has requirements ([PC816_Planning_Document.md](../../../PC816_Planning_Document.md)) but no architecture. Nothing yet fixes the clock, how slow devices meet the bus, the memory map, or the interfaces that firmware and cartridges will be built against. Every later artifact depends on those choices: the schematic, the GAL equations, the firmware, the emulator and the enclosure. A PCB or enclosure respin is expensive, so the choices are settled and recorded before that work starts.
+PC816 has requirements ([PC816_Planning_Document.md](../../../../PC816_Planning_Document.md)) but no architecture. Nothing yet fixes the clock, how slow devices meet the bus, the memory map, or the interfaces that firmware and cartridges will be built against. Every later artifact depends on those choices: the schematic, the GAL equations, the firmware, the emulator and the enclosure. A PCB or enclosure respin is expensive, so the choices are settled and recorded before that work starts.
 
 ## What Changes
 

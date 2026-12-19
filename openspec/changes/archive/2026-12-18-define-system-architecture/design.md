@@ -9,9 +9,9 @@ Source tags follow `docs/vdp-uart-guide/README.md`, and keys such as `WDC-816` a
 See [proposal.md](proposal.md) for why this change exists. This section gives only what shapes the approach.
 
 - **Nothing exists yet.** There is no hardware, no firmware and no spec. The inputs are:
-  - the owner's requirements: [PC816_Planning_Document.md](../../../PC816_Planning_Document.md)
-  - the guide's hard rules: [rules.md](../../../docs/vdp-uart-guide/rules.md)
-  - its reasoning about the 65C816: [65c816/checklist.md](../../../docs/vdp-uart-guide/65c816/checklist.md)
+  - the owner's requirements: [PC816_Planning_Document.md](../../../../PC816_Planning_Document.md)
+  - the guide's hard rules: [rules.md](../../../../docs/vdp-uart-guide/rules.md)
+  - its reasoning about the 65C816: [65c816/checklist.md](../../../../docs/vdp-uart-guide/65c816/checklist.md)
   - what rev 2 measured, driving the same TMS9118 and TL16C550A
 - **Owner constraints:**
   - through-hole parts only

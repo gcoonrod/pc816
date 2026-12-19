@@ -4,7 +4,7 @@ Source tags follow `docs/vdp-uart-guide/README.md`. Citation keys are defined in
 
 ## Why
 
-The owner's fallback for a timing failure on the first board is a slower oscillator in the clock socket. The slow-clock spike ([research/2026-12-18-slow-clock-spike.md](../../../research/2026-12-18-slow-clock-spike.md)) found three problems with relying on it:
+The owner's fallback for a timing failure on the first board is a slower oscillator in the clock socket. The slow-clock spike ([research/2026-12-18-slow-clock-spike.md](../../../../research/2026-12-18-slow-clock-spike.md)) found three problems with relying on it:
 - **Some paths are fixed in time.** Four paths have the same margin at every clock speed. One of them, N1, is a timing failure by the parts' limits that the budget doesn't model.
 - **A slower can can make things worse.** Lower-frequency cans are specified with slower edges, which widens the skew between the two '74 packages.
 - **Some logic levels are short.** The GALs guarantee only 2.4 V high [MC-22V10 p. 4; MC-16V8C p. 4], but they drive inputs that need more:
