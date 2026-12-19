@@ -196,6 +196,9 @@ cf_t5      = { value = 50, source = "[CF-20 p. 41]", note = "read data valid bef
 cf_t9      = { value = 20, source = "[CF-20 p. 41]", note = "address hold after the strobe, min" }
 cf_t_a     = { value = 35, source = "[CF-20 p. 41]", note = "IORDY setup: the card pulls IORDY low within this after the strobe falls, if it extends the access" }
 cf_t_rd    = { value = 0, source = "[CF-20 p. 41]", note = "read data valid before IORDY rises, min, if IORDY was low after tA" }
+cf_series_ohms = { value = 33, source = "[decided: owner]", note = "the series resistors on the CF socket's 16 driven lines: D0-D7, A0-A2, -CS0, -CS1, -IORD, -IOWR and -RESET (design-power-and-reset D8). IORDY and INTRQ have none." }
+cf_load_pf = { value = 50, source = "[CF-20 p. 34]", note = "a card's load on each control line, max (note 2). Taken for the address and data lines too, with the socket and trace inside it [decided: design]." }
+cf_vih     = { value = 4.05, source = "[CF-20 p. 32]", note = "the high a host must give a CF CMOS input, 0.9 x 4.5 V (note 1): the highest threshold any CF input asks" }
 
 # --- RDY and /WAIT ---
 rdy_series_ohms  = { value = 470, source = "[decided: design]", note = "between the clock and RDY buffer and the CPU (arch task 3.5)" }
@@ -244,6 +247,11 @@ iobuf_on = "io_sel_q + act245_ten"                        # the I/O data buffer 
 wdata_io = "max(wdata_sys + act245_tpd, iobuf_on)"         # write data valid on the I/O bus
 wdata_end = "rise - ff_skew + act245_tdis_min"             # write data driven until this long after the final rise
 wdata_held = "min(cpu_t_dhw + act245_tpd_min, max(act245_tdis_min - ff_skew, bus_float_hold))"  # write data on the system bus held after the final fall (N2)
+# The CF series resistors' delay: the 33 ohm charging the card's load to its highest input threshold, from the
+# lowest supply. It covers the card's read data too, coming back through the same resistors to the I/O '245's
+# 2.0 V threshold, while the I/O bus stays under about 170 pF. Setup, access and width paths are charged it; a
+# hold path charges it to the strobe and gives the data no credit (design-power-and-reset task 4.4).
+cf_series = "cf_series_ohms * cf_load_pf / 1000 * ln(vcc_min / (vcc_min - cf_vih))"
 w1 = "phi2_period"                                         # the PHI2 fall that starts W1
 w1_rise = "phi2_period + rise"                             # the PHI2 rise in W1
 
@@ -682,58 +690,60 @@ note = "after a write, from its final fall: FF_D turns the '245 off at the same 
 [[path]]
 name = "CF strobe width, 8-bit write"
 kind = "at_least"
-have = "rise + waits_cf * phi2_period + gal_tpd_min + act245_tpd_min - (w1_rise + gal_tcf + gal_tpd + act245_tpd)"
+have = "rise + waits_cf * phi2_period + gal_tpd_min + act245_tpd_min - (w1_rise + gal_tcf + gal_tpd + act245_tpd + cf_series)"
 need = "cf_t2_8bit"
+note = "the series resistor may delay the fall by cf_series and the rise by nothing"
 
 [[path]]
 name = "CF address and -CE set up before the strobe"
 kind = "at_least"
-have = "w1_rise + gal_tpd_min + act245_tpd_min - max(io_sel_q + act245_tpd, io_addr_q)"
+have = "w1_rise + gal_tpd_min + act245_tpd_min - max(io_sel_q + act245_tpd, io_addr_q) - cf_series"
 need = "cf_t1"
-note = "-CS0 and -CS1 pass through the clock and RDY buffer, as the strobes do (design D7)"
+note = "-CS0 and -CS1 pass through the clock and RDY buffer, as the strobes do (design D7); the address and selects reach the card up to cf_series late, the strobe no later than its buffer"
 
 [[path]]
 name = "CF write: data setup before -IOWR rises"
 kind = "at_least"
-have = "rise + waits_cf * phi2_period + gal_tpd_min + act245_tpd_min - wdata_io"
+have = "rise + waits_cf * phi2_period + gal_tpd_min + act245_tpd_min - (wdata_io + cf_series)"
 need = "cf_t3"
 
 [[path]]
 name = "CF write: data hold after -IOWR rises"
 kind = "at_least"
-have = "wdata_end - (wr_end + act245_tpd)"
+have = "wdata_end - (wr_end + act245_tpd + cf_series)"
 need = "cf_t4"
+note = "the strobe's rise reaches the card up to cf_series late; the data's end gets no credit for its own resistor"
 
 [[path]]
 name = "CF write: address hold after -IOWR rises"
 kind = "at_least"
-have = "rise + min(io_sel_end + act245_tpd_min, io_hold_end) - (wr_end + act245_tpd)"
+have = "rise + min(io_sel_end + act245_tpd_min, io_hold_end) - (wr_end + act245_tpd + cf_series)"
 need = "cf_t9"
 
 [[path]]
 name = "CF read: address hold after -IORD rises"
 kind = "at_least"
-have = "min(io_sel_end + act245_tpd_min, io_hold_end) - (rd_end + act245_tpd)"
+have = "min(io_sel_end + act245_tpd_min, io_hold_end) - (rd_end + act245_tpd + cf_series)"
 need = "cf_t9"
 
 [[path]]
 name = "CF read: data at the CPU"
 kind = "at_most"
-have = "w1_rise + gal_tcf + gal_tpd + act245_tpd + cf_t2_8bit - cf_t5 + 2 * act245_tpd + d0_series"
+have = "w1_rise + gal_tcf + gal_tpd + act245_tpd + cf_series + cf_t2_8bit - cf_t5 + cf_series + 2 * act245_tpd + d0_series"
 need = "(1 + waits_cf) * phi2_period - cpu_t_dsr"
-note = "the card can't know when the host will end -IORD, so its data are valid by t2 - t5 after -IORD falls; a card that can't manage that holds IORDY low, and the IORDY paths cover it [decided: owner, 2026-12-18]"
+note = "the card can't know when the host will end -IORD, so its data are valid by t2 - t5 after -IORD falls; a card that can't manage that holds IORDY low, and the IORDY paths cover it [decided: owner, 2026-12-18]. The strobe reaches the card, and its data come back, each up to cf_series late."
 
 [[path]]
 name = "CF IORDY low before its first sample"
 kind = "at_least"
-have = "3 * phi2_period - (gal_tcf + gal_tpd + act245_tpd + cf_t_a)"
+have = "3 * phi2_period - (gal_tcf + gal_tpd + act245_tpd + cf_series + cf_t_a)"
 need = "gal_ts"
 note = "the strobe starts at W1's rise; a card that extends the access pulls IORDY low within tA; the wait-state GAL first samples IORDY at the rise that starts W4 (design D6)"
 
 [[path]]
 name = "CF IORDY released: read data at the CPU"
 kind = "at_most"
-have = "2 * act245_tpd + d0_series - cf_t_rd"
+have = "cf_series + 2 * act245_tpd + d0_series - cf_t_rd"
 need = "rise - cpu_t_dsr"
 note = "from the PHI2 rise that first sees IORDY high: the card released it no later than that rise, the GAL's hold being 0, with its data valid tRD before; the access ends at the next fall. The pull-up's rise only makes the release earlier, so it isn't counted. The release is asynchronous: the simulation runs both outcomes of a race with that rise (design D8)."
 

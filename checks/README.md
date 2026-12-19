@@ -54,9 +54,9 @@ The script decides by evaluating every path again with both clock figures double
 
 **Conventions.** Times are in nanoseconds, from the PHI2 fall that starts an access. Each figure is worst case for the path that uses it.
 
-## Results (2026-12-18)
+## Results (2026-12-19)
 
-These come from the figures file as `write-gal-equations` leaves it. Rerun the commands after any change to the figures.
+These come from the figures file as `design-power-and-reset` leaves it. Its only change is to the CF paths, at the end of this section. Rerun the commands after any change to the figures.
 
 **The standard board, 32 MHz.**
 - **The command:** `uv run checks/timing.py`
@@ -121,5 +121,21 @@ New paths, each at 32 MHz:
 | CF IORDY risen through its pull-up within a cycle | 103.6 ns |
 
 The VIAs give no maximum time to stop driving D0–D7 after PHI2 falls [WDC-VIA p. 43], so no hand-off path covers them.
+
+**What `design-power-and-reset` changed.** The CF socket's 16 driven lines pass through 33 Ω (its design D8). `cf_series`, 3.2 ns, is that resistor charging a card's 50 pF to its 4.05 V input threshold, from 4.75 V [CF-20 pp. 32, 34]. Every CF setup, access and width path is charged it. Each hold path charges it to the strobe and gives the data no credit. The read data pay it twice, for the strobe out and the data back. No other path moved, and the totals above are unchanged.
+
+| Path | Before | After |
+|---|---|---|
+| CF strobe width, 8-bit write | 67.5 ns | 64.3 ns |
+| CF address and -CE set up before the strobe | 34.5 ns | 31.3 ns |
+| CF write: data setup before -IOWR rises | 393.5 ns | 390.3 ns |
+| CF write: data hold after -IOWR rises | 10.5 ns | 7.3 ns |
+| CF write: address hold after -IOWR rises | 89.5 ns | 86.3 ns |
+| CF read: address hold after -IORD rises | 22.0 ns | 18.8 ns |
+| CF read: data at the CPU | 148.0 ns | 141.7 ns |
+| CF IORDY low before its first sample | 316.0 ns | 312.8 ns |
+| CF IORDY released: read data at the CPU | 32.0 ns | 28.8 ns |
+
+The write data hold is still the tightest CF margin, now 7.3 ns. The IORDY pull-up path and the cycle time don't pass through a resistor.
 
 **Adding a path.** Add a `[[path]]` table to the figures file. Any new figure needs its source tag, and the run should show the new path's margin.

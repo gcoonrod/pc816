@@ -165,7 +165,7 @@ Part: ATF16V8C-7PU in registered mode, minipro `ATF16V8C`. Design D1. It replace
 
 | Pin | Signal | Dir | Connects to | Notes |
 |---|---|---|---|---|
-| 1 | RSTCLK | clk | the clean reset edge from the power-and-reset change | rises when reset is released |
+| 1 | RSTCLK | clk | /RESET, from the '14's gate 5, pin 10 (power-and-reset D6) | rises once, when reset is released |
 | 2 | SW1 | in | image switch 1, with its pull-up | low when ON |
 | 3 | SW2 | in | image switch 2, with its pull-up | low when ON |
 | 4 | SW3 | in | image switch 3, with its pull-up | low when ON |
@@ -300,19 +300,21 @@ Design D4. Each source counts as requesting at its own active level (`interrupts
 - **The pulls beat the pin keepers.** The GAL's pin keepers are overdriven by 40 µA, typically [MC-22V10 p. 8]. That is 125 kΩ at 5 V, well above every pull here.
 - **A slow edge is harmless.** IRQ may chatter while the RTC's or the slot's open-drain line rises through its pull-up. IRQB is level-sensitive, so a handler that then reads `$00` from the status register just returns (design D10's risks).
 
-#### IRQB and NMIB: the CD74HCT14E
+#### IRQB, NMIB and the reset tree: the CD74HCT14E
 
-Design D4. One CD74HCT14E, active [TI-HCT14 p. 15], buffers both interrupt lines to the CPU. The gate numbers below are a suggestion: the schematic may swap gates within the package.
+Design D4, and power-and-reset D6. One CD74HCT14E, active [TI-HCT14 p. 15], buffers both interrupt lines to the CPU, and its other three gates make the reset tree. The gate numbers below are a suggestion: the schematic may swap gates within the package.
 
 | Gate | Input (pin) | Output (pin) | Use |
 |---|---|---|---|
 | 1 | IRQ, from the interrupt GAL's pin 14 (1) | IRQB, to the CPU (2) | one inversion: IRQB is low while any source requests |
 | 2 | the shared /NMI line (3) | to gate 3 (4) | first of two inversions |
 | 3 | gate 2's output (5) | NMIB, to the CPU (6) | NMIB follows the /NMI line |
-| 4–6 | (9, 11, 13) | (8, 10, 12) | spare, for the power-and-reset change: RESB, and a clean edge for the boot GAL's clock |
+| 4 | the supervisor's RST, with the reset button and the keyboard controller's open-drain output (9) | RST, to the UART's MR and to gates 5 and 6 (8) | high in reset: the UART's MR is active high |
+| 5 | gate 4's RST (11) | /RESET, to the CPU's RESB, both VIAs' RESB, the VDP's RESET and the boot GAL's RSTCLK, pin 1 (10) | low in reset; rises once, when reset is released |
+| 6 | gate 4's RST (13) | /RESET_EXT, through 33 Ω each, to the slot's /RESET and the CF's -RESET (12) | low in reset; a short on either line loads only this gate |
 
 - **The /NMI line.** The keyboard controller and the cartridge each pull it low only through an open-drain output. The board pulls it up with 3.3 kΩ (`interrupts` spec).
-- **The spare inputs.** The power-and-reset change uses them. Until then, the schematic ties them to ground, because unused inputs must be terminated at VCC or GND [TI-HCT14 p. 10].
+- **The reset tree.** The supervisor's RST is open drain, and rises slowly through its pull-up. Gate 4 turns it into one clean edge, and gates 5 and 6 restore the polarity, as gates 2 and 3 do for NMIB. So the boot GAL's clock rises once per reset (design D1's risks). The slot and the CF card have their own gate, so a short on either leaves the on-board reset working. The supervisor and its sources are in [hw/power-and-reset.md](../hw/power-and-reset.md), and the levels are rows L26–L32 below.
 - **Levels in.** The '14 switches high at VT+ ≤ 1.9 V and low at VT− ≥ 0.5 V, at 4.5 V [TI-HCT14 p. 5]. So the GAL's high of 2.4 V or more passes [MC-22V10 p. 4].
 - **Levels out.** Its high is at least 3.98 V at 4 mA and 4.5 V, or 3.84 V up to 85 °C [TI-HCT14 p. 5]. The CPU's IRQB and NMIB need 0.8 × VDD, which is 3.6 V at 4.5 V [WDC-816 p. 25]. A plain HCT output, high at 2.4 V, would fail this.
 
@@ -374,7 +376,7 @@ An SN74ACT245N with DIR tied, which replaced '244 #2 in harden D7. It lifts GAL 
 
 ## Logic levels
 
-Every net that leaves a GAL meets its receiver's VIH. Harden D7's audit, rows L1–L15, covers the nets it already had. Rows L16–L25 cover what this change adds: L16–L23 come from design D10, and L24–L25 from the wait-state GAL's final pinout (task 5.3).
+Every net that leaves a GAL meets its receiver's VIH. Harden D7's audit, rows L1–L15, covers the nets it already had. Rows L16–L25 cover what this change adds: L16–L23 come from design D10, and L24–L25 from the wait-state GAL's final pinout (task 5.3). Rows L26–L32 cover the reset tree and the CPU's straps, from `design-power-and-reset` (its design D6 and D7). A reset line's low matters as much as its high, so those rows give both. They are checked at a 4.75 V supply, with the 74HCT14's output figures taken at its 4.5 V test point.
 
 | # | Net | Driver: guaranteed high | Receiver: VIH needed | Margin | Result |
 |---|---|---|---|---|---|
@@ -388,6 +390,13 @@ Every net that leaves a GAL meets its receiver's VIH. Harden D7's audit, rows L1
 | L23 | the boot GAL into the flash's A16–A18 | GAL: 2.4 V [MC-22V10 p. 4] | flash: 2.0 V [MC-FLASH p. 12] | +0.4 V | pass |
 | L24 | IOLE into the I/O latch's LE | GAL: 2.4 V [MC-22V10 p. 4] | ACT573: 2.0 V [TI-ACT573 p. 5] | +0.4 V | pass |
 | L25 | /SLOTBUF_OE into the slot data buffer's /OE | GAL: 2.4 V [MC-22V10 p. 4] | family not chosen yet (L15). As the budget, an SN74ACT245: 2.0 V [TI-ACT245 p. 5] | +0.4 V | pass, if the schematic change picks a TTL-input family, as L15 requires |
+| L26 | the supervisor's RST into the '14's gate 4 | High: the DS1813's internal pull-up, 3.5–7.5 kΩ [MX-DS1813 p. 4], loaded only by the '14's ±1 µA [TI-HCT14 p. 5] and the ATmega4809 pin's 0.05 µA [MCHP-4809 p. 469]: ≥ 4.74 V. Low: ≤ 0.4 V at 10 mA [MX-DS1813 p. 4] | HCT14: above VT+, ≤ 1.9 V, to switch high; below VT−'s minimum, 0.5 V, to switch low [TI-HCT14 p. 5] | +2.8 V high, +0.1 V low | pass |
+| L27 | the keyboard controller's open drain, and the reset button, into the supervisor's RST | Low only. ATmega4809: ≤ 1.0 V at 15 mA and 5 V [MCHP-4809 p. 469]. The pull-up draws at most 1.6 mA (5.5 V ÷ 3.5 kΩ), where the same output resistance gives ≤ 0.11 V [inference]. The button shorts the pin to ground | DS1813: ≤ 0.4 V for ≥ 1 µs [MX-DS1813 p. 4]. The controller holds it 10 µs (`keyboard-controller` spec) | +0.29 V | pass, by inference from the 15 mA figure |
+| L28 | gate 4's RST into the UART's MR, and into gates 5 and 6 | HCT14: 4.4 V at −20 µA [TI-HCT14 p. 5], for the UART's ±10 µA [TI-UART p. 6] and two '14 inputs. Low: ≤ 0.1 V at 20 µA [TI-HCT14 p. 5] | UART: VIH 2.0 V, VIL 0.8 V [TI-UART p. 6], and MR high ≥ 1 µs [TI-UART p. 7]. HCT14: VT+ ≤ 1.9 V [TI-HCT14 p. 5] | +2.4 V high, +0.7 V low. The reset lasts ≥ 100 ms | pass |
+| L29 | gate 5's /RESET into the CPU's RESB and both VIAs' RESB | HCT14: 4.4 V at −20 µA [TI-HCT14 p. 5]. The high-state load is the VDP's and the boot GAL's 10 µA each (L30). The CPU's internal pull-up [WDC-816 p. 15] and the VIAs' bus holders [WDC-VIA pp. 36, 38] source current at a high, so they add none. Low: ≤ 0.33 V at 4 mA and 85 °C [TI-HCT14 p. 5] | CPU: 0.8 × VDD, 3.8 V, and 0.2 × VDD, 0.95 V [WDC-816 p. 25]. W65C22S: the same fractions [WDC-VIA p. 38]. RESB low ≥ 2 clocks [WDC-816 p. 15] | +0.6 V high, +0.62 V low | pass |
+| L30 | gate 5's /RESET into the VDP's RESET and the boot GAL's RSTCLK, pin 1 | As L29 | VDP: inactive at 3.5–6 V, active at ≤ 0.8 V [TI-9118 p. 4-1], held ≥ 3 µs [TI-DM p. 2-5]; 10 µA in [TI-9118 p. 4-1]. GAL: VIH 2.0 V, VIL 0.8 V, 10 µA in [MC-16V8C p. 4] | VDP: +0.9 V high, +0.47 V low. GAL: +2.4 V high, +0.47 V low | pass |
+| L31 | gate 6's /RESET_EXT, through 33 Ω each, into the CF's -RESET and the slot's /RESET | HCT14: 3.84 V at −4 mA and 85 °C, and ≤ 0.33 V at 4 mA [TI-HCT14 p. 5], less the drop in 33 Ω. A card draws at most 150 µA high and 700 µA low [CF-20 p. 34]: ≥ 3.83 V high, ≤ 0.36 V low at its pin | CF: type I2Z [CF-20 p. 25], VIH 2.0 V and VIL 0.8 V [CF-20 p. 32]. A cartridge: the slot spec sets no threshold. An HC input's 0.7 × VCC is 3.33 V at 4.75 V [inference] | CF: +1.8 V high, +0.44 V low. A cartridge: +0.47 V | pass, if a cartridge's /RESET input draws ≤ 1 mA |
+| L32 | the 10 kΩ pull-ups into the CPU's BE and ABORTB | +5 V through 10 kΩ, loaded by the CPU's ±0.2 µA [WDC-816 p. 25]: ≥ 4.748 V | CPU: 0.8 × VDD, 3.8 V [WDC-816 p. 25] | +0.95 V | pass. The leakage is given for 0.4–2.4 V. That it holds up to VDD is inference |
 
 **How the earlier rows change:**
 - **L3** now covers only /HOLD into the slot address latch's LE. IOLE drives the I/O latch's LE (L24).

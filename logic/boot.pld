@@ -8,7 +8,7 @@ OE   NC   NC   S3   S2   S1   FA18 FA17 FA16 VCC
 ; architecture's 74HCT175 and its A16-A18 mux.
 ;
 ; Pins (logic/README.md has the full table):
-;   1    RSTCLK  clk  the register clock: rises when reset is released (the power-and-reset change supplies it)
+;   1    RSTCLK  clk  the register clock: /RESET, from the 74HCT14's gate 5; rises once, when reset is released
 ;   2-4  SW1-SW3 in   image switches 1-3; each switches to ground against a pull-up, so ON reads low
 ;   5    BOOTWIN in   the memory GAL's BOOTWIN
 ;   6-8  A16-A18 in   the bank latch's A16-A18
