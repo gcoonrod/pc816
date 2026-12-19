@@ -1,6 +1,6 @@
 # Proposal: write the GAL equations, fix the I/O page, and combine the interrupts
 
-Source tags follow `docs/vdp-uart-guide/README.md`. Citation keys are defined in `parts/sources.md` and the guide's `sources.md`. "Arch D*n*" and "harden D*n*" mean decisions of the archived designs [define-system-architecture](../archive/2026-12-18-define-system-architecture/design.md) and [harden-clock-and-bus-timing](../archive/2026-12-18-harden-clock-and-bus-timing/design.md).
+Source tags follow `docs/vdp-uart-guide/README.md`. Citation keys are defined in `parts/sources.md` and the guide's `sources.md`. "Arch D*n*" and "harden D*n*" mean decisions of the archived designs [define-system-architecture](../2026-12-18-define-system-architecture/design.md) and [harden-clock-and-bus-timing](../2026-12-18-harden-clock-and-bus-timing/design.md).
 
 ## Why
 

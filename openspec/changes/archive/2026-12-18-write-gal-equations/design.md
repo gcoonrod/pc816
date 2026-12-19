@@ -2,7 +2,7 @@
 
 **Status:** approved by the owner on 2026-12-18 [decided: owner, 2026-12-18]. The approval covers the eight GALs, the boot GAL replacing the 74HCT175, the interrupt status register, the I/O page's repeats, the RTC firmware rule, the fit of one ATF22V10C (D6), the budget's new margins, and the additions made while applying it: the flash write's start at T1's Q2 rise (D6), the system data bus's hand-offs with the flash held by L (D11), and the CF read's data counted from -IORD's fall (D10).
 
-Source tags follow `docs/vdp-uart-guide/README.md`. Keys are in `parts/sources.md` and the guide's `sources.md`. "Arch D*n*" and "harden D*n*" mean decisions of the archived designs [define-system-architecture](../archive/2026-12-18-define-system-architecture/design.md) and [harden-clock-and-bus-timing](../archive/2026-12-18-harden-clock-and-bus-timing/design.md). "The budget" means `checks/timing-figures.toml`, run on 2026-12-18. T1, W1, W2… are an access's first cycle and its wait cycles. "The final rise" and "the final fall" are the last PHI2 rise and fall of an access.
+Source tags follow `docs/vdp-uart-guide/README.md`. Keys are in `parts/sources.md` and the guide's `sources.md`. "Arch D*n*" and "harden D*n*" mean decisions of the archived designs [define-system-architecture](../2026-12-18-define-system-architecture/design.md) and [harden-clock-and-bus-timing](../2026-12-18-harden-clock-and-bus-timing/design.md). "The budget" means `checks/timing-figures.toml`, run on 2026-12-18. T1, W1, W2… are an access's first cycle and its wait cycles. "The final rise" and "the final fall" are the last PHI2 rise and fall of an access.
 
 ## Context
 
@@ -103,7 +103,7 @@ See [proposal.md](proposal.md) for why. What shapes the approach:
 - **The architecture's fallback for the wait-state GAL alone,** a 3-bit device code. It frees inputs, but not the outputs, and leaves the memory and I/O decodes unfitted.
 - **A '138 and gates after the I/O latch** instead of the I/O select GAL. That needs a 74ACT138, a 74ACT32 for ~CSR and ~CSW, and a 74ACT02 for AS. Three parts for one, with nowhere to put the RTC's gating.
 - **An ATF750C.** It has buried registers and per-register clocks, which would fit the wait-state logic in one part. But galette doesn't support it, and it is a step past "GAL/22V10 class".
-- **A CPLD, an ATF1508AS-7JX84 taking five of the GALs.** The spike [research/2026-12-18-cpld-spike.md](../../../research/2026-12-18-cpld-spike.md) found that it saves about 6% of the area, makes the SRAM write setup and the VIA chip-select hold worse, needs a Windows fitter under Wine, and loses D8's fuse-level check. The owner keeps the eight GALs and the planning document's rule against CPLDs [decided: owner, 2026-12-18].
+- **A CPLD, an ATF1508AS-7JX84 taking five of the GALs.** The spike [research/2026-12-18-cpld-spike.md](../../../../research/2026-12-18-cpld-spike.md) found that it saves about 6% of the area, makes the SRAM write setup and the VIA chip-select hold worse, needs a Windows fitter under Wine, and loses D8's fuse-level check. The owner keeps the eight GALs and the planning document's rule against CPLDs [decided: owner, 2026-12-18].
 - **A sequencer 16V8 beside a strobe 22V10.** The 16V8's tS of 5 ns [MC-16V8C p. 5] turns the 0.6 ns path to −0.9 ns. Any split of the wait-state logic must keep a 22V10 on the decode (D6).
 
 ### D2. The codes between the GALs
