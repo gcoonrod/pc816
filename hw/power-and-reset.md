@@ -21,18 +21,19 @@ Meets, in `power-and-reset`: "A 12 V input on a barrel jack, with a power switch
       |   pin 1 SW --> L1 22 uH --+--> +5 V     D2 SB540 catch diode, SW to GND
       |   pin 3 CB: 0.01 uF to SW  |           C3 UPM1A222MHD 2200 uF 10 V, at +5 V
       |   pin 7 ON/OFF: open       |
-      |                            +--> +5 V main rail (board, about 2.36 A max)
+      |                            +--> +5 V main rail (board, about 2.59 A max)
       |                            |      +--> FB1 74276032 --> VDP and video transistor, 10-50 uF
       |                            |      +--> DS1813-5+, power LED
       |                            +--> F2 RUSBF075 --> both PS/2 ports' +5 V
       |                            +--> F3 RUSBF110 --> the slot's +5 V (3 contacts)
+      |                            +--> F4 RUSBF075 --> the CF adapter's power header
 ```
 
 Reference designators here are for reading the document. The schematic change assigns its own.
 
 | Position | Part | Rating that qualifies it | Source | Stock, 2026-12-19 [inference; web: findchips.com, digikey.ca] |
 |---|---|---|---|---|
-| Adapter | 12 V, 2 A, 5.5 × 2.1 mm plug, centre positive | supplies the budget's 1.61 A (the input side, below) | [decided: owner; kept, decided: owner, 2026-12-19] | the owner's |
+| Adapter | 12 V, 2 A, 5.5 × 2.1 mm plug, centre positive | supplies the budget's 1.75 A (the input side, below) | [decided: owner; kept, decided: owner, 2026-12-19] | the owner's |
 | Jack J1 | Same Sky PJ-002AH | 5.0 A, 24 V DC; 2.0 mm pin; 30 mΩ | [SS-PJ002AH p. 1] | Newark 1,450; TME 1,600 |
 | Input fuse F1 | Littelfuse RUEF250 | holds 2.50 A at 20 °C and 1.93 A at 50 °C; trips at 5.00 A; 30 V; ≤ 0.07 Ω after a trip | [LF-RUEF pp. 1–2] | TME 1,407 (RUEF250-AP); IBS 76,842 |
 | Switch SW1 | E-Switch 100SP1T1B1M2QEH, SPDT on–on used as on–off, vertical PCB pins, threaded bushing and nut | 5 A resistive at 28 V DC (silver contacts); 10 mΩ | [ES-100 p. 1] | Newark 476 and 184; TME 386; RS 173 |
@@ -47,6 +48,7 @@ Reference designators here are for reading the document. The schematic change as
 | Output capacitor C3 | Nichicon UPM1A222MHD. Alternate: the UPM1A222MHD6, 0.039 Ω, 1.60 A [NI-UPM p. 3] | 2200 µF; 10 V; 1.71 A RMS; ≤ 0.034 Ω at 20 °C and 0.068 Ω at −10 °C, 100 kHz. Matches the table's PL C5 [TI-LM2678 pp. 17, 20] | [NI-UPM p. 3] | Newark 29; Unikey 30. Thin: buy early. The MHD6: Unikey 656 |
 | PS/2 fuse F2 | Littelfuse RUSBF075 | holds 0.75 A at 20 °C and 0.60 A at 50 °C; trips at 1.30 A; 6 V; ≤ 0.23 Ω after a trip | [LF-RUSBF pp. 1–2] | DigiKey 6,699 |
 | Slot fuse F3 | Littelfuse RUSBF110 | holds 1.10 A at 20 °C and 0.92 A at 50 °C; trips at 2.2 A; 16 V; ≤ 0.140 Ω after a trip | [LF-RUSBF pp. 1–2] | DigiKey 561, 17 weeks. Backup: RUEF135 (0.13 Ω, 30 V [LF-RUEF p. 1]), DigiKey 25,911 |
+| CF adapter fuse F4 | Littelfuse RUSBF075, as F2 (`design-board-periphery` D13) | as F2 | [LF-RUSBF pp. 1–2] | as F2 |
 | VDP ferrite FB1 | Würth 74276032 sleeve choke | ≤ 5 mΩ; 6 A for a 40 K rise; 83 Ω at 100 MHz | [WE-74276032 p. 1] | Newark 1,247 |
 | Supervisor | Maxim (ADI) DS1813-5+, TO-92 | see "Reset" | [MX-DS1813 p. 4] | DigiKey 1,452; Newark 415 |
 | Power LED | Vishay TLLG4400, 3 mm green, with 1.2 kΩ 1% ¼ W | see "Sockets, decoupling and placement" | [VS-TLL440 p. 1] | Newark 40,954 |
@@ -134,13 +136,20 @@ Each part's maximum supply current from its datasheet, at 5.25 V and the frequen
 | User LED, VIA 2 PB6 | "sinking about 2 mA" | 2.0 | [decided: design] (arch D12) |
 | Video transistor, rev 2's 2N4401 emitter follower into 33 Ω and a 75 Ω monitor | its base at VCC at most: (5.25 − 0.6) V ÷ 108 Ω. At the VDP's typical 3.1 V white level [TI-9118 p. 4-2] it is 22.7 mA | 43.1 | [inference] (the guide's `vdp/hardware.md`) |
 
-### Allowances for circuits not yet designed
+### The periphery's rows (`design-board-periphery`)
 
-| Circuit | Allowance (mA) | Why |
-|---|---|---|
-| The beeper's driver (the audio path change) | 100 | An 8 Ω speaker behind a transistor and a series resistor can draw about 100 mA, and a stuck PB7 would draw it continuously [inference]. A piezo would draw a few mA. |
-| The parallel port's buffering and status pull-ups (arch D12) | 15 | Five status lines pulled up by about 4.7 kΩ, about 5.6 mA, plus one or two buffers [inference] |
-| **Allowances** | **115** | |
+These replace the power change's two allowances, 100 mA for the beeper and 15 mA for the parallel port. The working is in [board-periphery.md](board-periphery.md), section "The current budget's new rows".
+
+| Load | Condition | mA | Source |
+|---|---|---|---|
+| LM386N-1 at full volume | IQ 8 mA, plus a square wave's peak, about 1.69 V into the speaker's 6.8 Ω minimum | 256.2 | [TI-LM386 pp. 5, 6; SS-CMS40558N p. 1; inference] |
+| The parallel port | the '245, '125 and second '14 with their ΔICC, their pull-ups held low, and the cable | 55.7 | [TI-HCT245 p. 5; TI-HCT125 p. 5; TI-HCT14 p. 5; inference] |
+| The second MAX232EIN | 10 mA, plus one loaded driver | 14.7 | [TI-MAX232E p. 5; inference] |
+| The CF adapter's activity LED | taken as 10 mA | 10.0 | [MESA-CFADPT p. 1; inference] |
+| The panel's power LED, on its own 1.2 kΩ | any LED of 1.6 V or more | 3.0 | [inference] |
+| The user LED, above its 2 mA row below | the same | 1.0 | [inference] |
+| D7's 10 kΩ pull-down at the IDE header | driven high | 0.5 | [T13-ATA6 p. 13] |
+| **The periphery** | | **341.0** | |
 
 ### The total
 
@@ -157,19 +166,18 @@ Each part's maximum supply current from its datasheet, at 5.25 V and the frequen
 | Pull-ups held low | 27.2 | as above |
 | LEDs | 7.0 | [decided: design; inference] |
 | Video transistor | 43.1 | [inference] |
-| Allowances: the beeper, the parallel port | 115 | [inference] |
-| **The board** | **2,364.8, about 2.36 A** (2,249.8 without the allowances) | |
+| The periphery: the LM386, the parallel port, the second MAX232EIN, the CF adapter's LED, the panel's LEDs, D7's pull-down | 341.0 | the periphery's rows; [inference] |
+| **The board** | **2,590.8, about 2.59 A** | |
 | Keyboard | 275 | [IBM-KBD p. 50] |
 | Mouse | 100 | [inference] |
 | Cartridge | 300 | [decided: owner] |
-| **Total** | **3,039.8, about 3.04 A, against the 3.5 A plan** [decided: owner, 2026-12-19] | |
+| **Total** | **3,265.8, about 3.27 A, against the 3.5 A plan** [decided: owner, 2026-12-19] | |
 
-- **Recomputed** from the unrounded figures by worker C's script, rerun on 2026-12-19: board 2,364.8 mA, total 3,039.8 mA. The tables show each row rounded to 0.1 mA, so their rows sum to within 0.3 mA of these.
-- **Within the plan:** 3.04 A ≤ 3.5 A, with 460 mA to spare. *(+5 V supplies 3.5 A.)*
-- **The largest uncertainty adds current.** ACT inputs driven at a GAL's 2.4 V high could draw up to about 225 mA more than the ΔICC counted here [TI-HCT14 p. 5; inference]. If the two SRAMs also drew their 60 mA minimum-cycle figure instead of the 30.4 mA interpolated to 8 MHz, that would add 59 mA [AM-SRAM p. 3; inference]. Both together would give about 3.32 A, still within the plan.
+- **Recomputed** from the unrounded figures by worker C's script, rerun on 2026-12-19: board 2,364.8 mA, total 3,039.8 mA. The tables show each row rounded to 0.1 mA, so their rows sum to within 0.3 mA of these. `design-board-periphery` then took out the 115 mA of allowances and added its 341.0 mA of rows: board 2,590.8 mA, total 3,265.8 mA.
+- **Within the plan:** 3.27 A ≤ 3.5 A, with 234 mA to spare. *(+5 V supplies 3.5 A.)*
+- **The largest uncertainty adds current.** ACT inputs driven at a GAL's 2.4 V high could draw up to about 225 mA more than the ΔICC counted here [TI-HCT14 p. 5; inference]. If the two SRAMs also drew their 60 mA minimum-cycle figure instead of the 30.4 mA interpolated to 8 MHz, that would add 59 mA [AM-SRAM p. 3; inference]. Both together would give about 3.55 A, 50 mA over the plan. That needs every bound to hold at once, the GAL rows' 15 MHz figure included, so bring-up step 15's measurement settles it [inference].
 - **The largest single entry** is the GAL rows, 1,095 mA. They are taken at 15 MHz with the outputs open [MC-22V10 p. 4; MC-16V8C p. 4], so they overstate the seven GALs that aren't clocked.
 - **Not counted,** but each would add to the board if a later change adopts it:
-  - A second MAX232E for DTR, DSR and DCD, +14.7 mA.
   - A second slot control package, about +1.9 mA.
   - UART activity LEDs, about +10 mA [inference].
 - **Open counts** the schematic change settles are listed in the spike: the slot buffers, the I/O data buffer's DIR, the UART's clock, the pull-up values and the TMS4416s' speed grade.
@@ -193,7 +201,7 @@ Meets, in `power-and-reset`: "Every IC sees 4.75–5.25 V", "The PS/2 ports' pow
 
 - **The fuses are taken at their resistance one hour after a trip,** the highest the datasheets give [LF-RUSBF p. 1]. A PPTC's resistance also rises as it warms, by an amount the sheets don't publish [inference].
 - **The slot is the tight one.** Its 29 mV covers the board's copper from the regulator to the slot and the slot's three +5 V contacts in parallel, at 300 mA. The layout change routes the slot's +5 V as a short, wide feed from F3 [inference].
-- **The main rail's 71 mV** covers about 2.36 A. That is about 30 mΩ of +5 V and ground path to the farthest IC, which needs a ground plane and a +5 V pour or wide traces [inference]. Bring-up step 15 measures it.
+- **The main rail's 71 mV** covers about 2.59 A. That is about 27 mΩ of +5 V and ground path to the farthest IC, which needs a ground plane and a +5 V pour or wide traces [inference]. Bring-up step 15 measures it.
 - **With C3's alternate,** the UPM1A222MHD6 at 0.039 Ω [NI-UPM p. 3], the excursion grows in proportion, to about 33 mV at −10 °C. That takes about 4 mV from each margin, and the slot keeps about 25 mV [inference].
 - **Not counted:** switching spikes through C3's inductance, and load transients. The scope at bring-up step 15, with a 20 MHz limit, sees them [inference].
 
@@ -201,7 +209,7 @@ Meets, in `power-and-reset`: "Every IC sees 4.75–5.25 V", "The PS/2 ports' pow
 
 Meets, in `power-and-reset`: "The input current is limited by a resettable fuse", and the heat side of "+5 V supplies 3.5 A".
 
-| Figure | At the budget, 3.04 A out | At the plan, 3.5 A out | The part's rating | Source |
+| Figure | At the power change's budget, 3.04 A out | At the plan, 3.5 A out | The part's rating | Source |
 |---|---|---|---|---|
 | Input power and current, at 11.3 V | 18.2 W, 1.61 A (at 86%) | 21.5 W, 1.90 A (at 84%) | the adapter: 2 A | [TI-LM2676 p. 5; TI-LM2678 p. 5; inference] |
 | F1's hold at 50 °C | 1.61 A | 1.90 A | 1.93 A | [LF-RUEF p. 2] |
@@ -214,8 +222,9 @@ Meets, in `power-and-reset`: "The input current is limited by a resettable fuse"
 | U1's peak switch current | about 3.4 A | about 3.9 A | current limit ≥ 5.75 A | [TI-LM2678 p. 6; inference] |
 | J1 and SW1 | 1.61 A | 1.90 A | 5 A each | [SS-PJ002AH p. 1; ES-100 p. 1] |
 
+- **The budget is now 3.27 A** (`design-board-periphery`). Every figure at that load lies between this table's two columns, inside its part's rating. By linear interpolation the adapter supplies about 1.75 A [inference].
 - **The adapter, not the fuse, may stop a short.** A 12 V 2 A adapter is likely to limit its own current below F1's 5.00 A trip. F1 then guards against a larger adapter [decided: owner, 2026-12-19]. *(The input current is limited by a resettable fuse: a short behind the fuse.)*
-- **At the full plan the 2 A adapter has little margin:** 1.90 A. The budget's bound needs 1.61 A [decided: owner, 2026-12-19].
+- **At the full plan the 2 A adapter has little margin:** 1.90 A. The budget's bound needed 1.61 A at 3.04 A, and about 1.75 A at 3.27 A [decided: owner, 2026-12-19; inference].
 - **C1's margin is 13% at the full plan.** A second UPM1V102MHD in parallel, at the place C1A, would match the LM2678's own table entries, which carry about 2.5 A [TI-LM2678 pp. 17, 21; inference].
 
 ### The regulator's cooling
@@ -224,15 +233,16 @@ By the spike's method: switch resistance 0.225 Ω hot, switching scaled from TI'
 
 | Load | U1's dissipation, worst | Junction with the 576802B00000G and compound (30.3 °C/W) | On about 4 in² of 1 oz copper alone (45 °C/W) | Bare (65 °C/W) |
 |---|---|---|---|---|
-| 3.04 A, the budget | 1.50 W | 96 °C, margin 29 °C | 118 °C, margin 7 °C | 148 °C, fails |
+| 3.04 A, the power change's budget | 1.50 W | 96 °C, margin 29 °C | 118 °C, margin 7 °C | 148 °C, fails |
 | 3.5 A, the plan | 1.91 W | 108 °C, margin 17 °C | 136 °C, fails | 174 °C, fails |
 
 [TI-LM2678 pp. 4–6; AA-576802 p. 1; inference]
 
+- **At the budget's 3.27 A** (`design-board-periphery`), U1's junction with the heatsink lies between the two rows, 96 °C and 108 °C, inside the 125 °C limit [inference].
 - **U1 stands vertically on its leads, with the heatsink clipped on and compound under the tab.** Its leads are also surrounded by about 4 in² of ground copper, 2 oz if the board allows it [TI-LM2678 pp. 5, 26].
 - The datasheet's 45 °C/W is for a vertical TO-220 with copper around its leads, not for a tab laid on copper [TI-LM2678 p. 5]. The tab is at ground, so the heatsink needs no insulator [TI-LM2678 p. 3].
 - The heatsink's 30.3 °C/W is its own 27.3 °C/W [AA-576802 p. 1], plus RθJC 2 °C/W [TI-LM2678 p. 4], plus an assumed 1 °C/W for the compound [inference].
-- **Heat into the case at 3.04 A** is about 2.9 W: U1 1.50 W, D2 0.55 W, D1 0.58 W, L1 0.11 W and C1 0.07 W [inference]. The enclosure change vents it.
+- **Heat into the case at 3.04 A** is about 2.9 W: U1 1.50 W, D2 0.55 W, D1 0.58 W, L1 0.11 W and C1 0.07 W [inference]. At the new budget's 3.27 A it is about 3.1 W, interpolating each part between the two loads [inference]. The enclosure change vents it.
 
 ## Reset
 
@@ -295,40 +305,41 @@ Meets, in `power-and-reset`: "Reset is held while +5 V is low", "Manual resets",
 ### Static straps
 
 - **BE and ABORTB** each get a 10 kΩ pull-up to +5 V. The datasheet gives an internal pull-up only for RDY and RESB [WDC-816 pp. 12, 14, 15]. Both need 0.8 × VDD to read high [WDC-816 p. 25]: audit row L32. A test clip may pull BE low to float the buses, or ABORTB low. *(The CPU's BE and ABORTB are held inactive.)*
-- **The CF socket's -OE,** pin 9 (-ATA SEL in True IDE mode), is grounded, so a card present at power-up starts in True IDE mode [CF-20 p. 56]. *(The CF card starts in True IDE mode.)*
-- **A card changed with the power on** comes back in PC Card ATA mode. It answers in True IDE mode only after a power cycle with the card in place [CF-20 p. 56]. The socket is on the back panel, so the user manual must say "switch off before changing the card".
-- **The socket's other strap pins** are drawn by the schematic change: pin 44, which is -REG in the other modes and must be high in True IDE mode [CF-20 p. 28], -WE and -CSEL.
+- **The CF card's -OE,** its pin 9 (-ATA SEL in True IDE mode), is grounded on the owner's adapter, a Mesa CFADPT-CS-NT [measured: owner's adapter, 2026-12-19]. So a card in the adapter at power-up starts in True IDE mode [CF-20 pp. 28, 56]. The board has no CF socket: `design-board-periphery` put an IDE header in its place, cabled to the adapter ([board-periphery.md](board-periphery.md), The IDE header and the CF adapter). *(The CF card starts in True IDE mode.)*
+- **A card changed with the power on** comes back in PC Card ATA mode. It answers in True IDE mode only after a power cycle with the card in place [CF-20 p. 56]. The adapter's card slot is at the back panel, so the user manual must say "switch off before changing the card".
+- **The card's other straps** are the adapter's and the header's. Pin 44, which is -REG in the other modes, must be high in True IDE mode [CF-20 p. 28]. The adapter's W2 and W3 are set to NORmal, and the header's 10 kΩ holds -DMACK, IDE pin 29, inactive, so pin 44 is high either way. W1 makes the card the master, and the header grounds CSEL, IDE pin 28.
 
 ## Connector protection
 
-Meets, in `power-and-reset`: "The CF socket's lines pass through series resistors", "The RS-232 driver is rated for IEC 61000-4-2 ESD", "Connector shells are grounded at the connector".
+Meets, in `power-and-reset`: "The CF lines pass through series resistors", "The RS-232 driver is rated for IEC 61000-4-2 ESD", "Connector shells are grounded at the connector".
 
-### The CF socket's resistors
+### The CF lines' resistors
 
-The 16 lines the board drives to the CF socket pass through 33 Ω, in two isolated 8-resistor DIP-16 networks [decided: owner]. IORDY (pin 42) and INTRQ (pin 37) are inputs to the board and keep their pull-up and pull-down (GAL D7).
+The 16 lines the board drives to the IDE header pass through 33 Ω, in two isolated 8-resistor DIP-16 networks beside the header [decided: owner; decided: owner, 2026-12-19]. IORDY (IDE pin 27) and INTRQ (IDE pin 31) are inputs to the board and keep their pull-up and pull-down (GAL D7).
 
-| Network | Resistor | CF line | CF pin |
+| Network | Resistor | CF line | IDE pin |
 |---|---|---|---|
-| RN1 | 1 | D0 | 21 |
-| RN1 | 2 | D1 | 22 |
-| RN1 | 3 | D2 | 23 |
-| RN1 | 4 | D3 | 2 |
-| RN1 | 5 | D4 | 3 |
-| RN1 | 6 | D5 | 4 |
+| RN1 | 1 | D0 | 17 |
+| RN1 | 2 | D1 | 15 |
+| RN1 | 3 | D2 | 13 |
+| RN1 | 4 | D3 | 11 |
+| RN1 | 5 | D4 | 9 |
+| RN1 | 6 | D5 | 7 |
 | RN1 | 7 | D6 | 5 |
-| RN1 | 8 | D7 | 6 |
-| RN2 | 1 | A0 | 20 |
-| RN2 | 2 | A1 | 19 |
-| RN2 | 3 | A2 | 18 |
-| RN2 | 4 | -CS0 | 7 |
-| RN2 | 5 | -CS1 | 32 |
-| RN2 | 6 | -IORD | 34 |
-| RN2 | 7 | -IOWR | 35 |
-| RN2 | 8 | -RESET | 41 |
+| RN1 | 8 | D7 | 3 |
+| RN2 | 1 | A0 | 35 |
+| RN2 | 2 | A1 | 33 |
+| RN2 | 3 | A2 | 36 |
+| RN2 | 4 | -CS0 | 37 |
+| RN2 | 5 | -CS1 | 38 |
+| RN2 | 6 | -IORD | 25 |
+| RN2 | 7 | -IOWR | 23 |
+| RN2 | 8 | -RESET | 1 |
 
-- **Pin numbers** are the True IDE column of the CF pinout [CF-20 p. 25]. The schematic may reorder resistors within a network for layout.
-- **Timing.** `checks/timing-figures.toml` charges the resistors 3.2 ns on every CF path (`cf_series`): 33 Ω against a card's 50 pF [CF-20 p. 34], to the 4.05 V a card's CMOS inputs need [CF-20 p. 32]. Every CF path passes. The tightest, the write data hold, has 7.3 ns (`checks/README.md`).
-- **Why.** The resistors limit the current that static on a card's contacts can push into the ACT parts' clamp diodes [inference].
+- **Pin numbers** are the IDE header's, the adapter's 40-pin pinout [MESA-CFADPT p. 2]. The schematic may reorder resistors within a network for layout.
+- **Timing.** `checks/timing-figures.toml` charges the resistors 4.4 ns on every CF path (`cf_series`): 33 Ω against a card's 50 pF [CF-20 p. 34] and the cable's and the adapter's 20 pF (`cf_cable_pf`), to the 4.05 V a card's CMOS inputs need [CF-20 p. 32]. Every CF path passes. The tightest, the write data hold, has 6.1 ns (`checks/README.md`).
+- **Why.** The resistors limit the current that static on a card's contacts, or on the cable, can push into the ACT parts' clamp diodes [inference]. With the driver's own resistance they also damp the cable's ringing [inference].
+- **D7's pull-down,** 10 kΩ to ground on the header's side of RN1-8, is the one host pull ATA asks of D7 [T13-ATA6 p. 13] ([board-periphery.md](board-periphery.md), The header).
 
 ### The RS-232 driver: MAX232EIN
 
@@ -337,7 +348,7 @@ The 16 lines the board drives to the CF socket pass through 33 Ω, in two isolat
 - **Pin for pin with the MAX232.** Only the names differ: DINx for TxIN, DOUTx for TxOUT, RINx for RxIN, ROUTx for RxOUT [TI-MAX232E p. 3; TI-MAX232 p. 3]. The pairs are DIN1 11 to DOUT1 14, DIN2 10 to DOUT2 7, RIN1 13 to ROUT1 12, and RIN2 8 to ROUT2 9 [TI-MAX232E pp. 3, 11].
 - **Capacitors.** C1–C4 are 1 µF ceramic. Every electrical table assumes 1 µF [TI-MAX232E pp. 5–6], and up to 10 µF does no harm [TI-MAX232E p. 13]. C3, on VS+, may return to VCC or GND [TI-MAX232E p. 12]. VCC is bypassed with at least 1 µF [TI-MAX232E p. 13].
 - **Layout.** Its GND pin joins the ground plane through wide copper and several vias [TI-MAX232E p. 14].
-- **Which modem lines** the DE-9 carries, and so whether a second MAX232E is needed, is for the schematic change (the spike's open counts).
+- **Two of them.** The DE-9 carries all of rev 2's lines, so a second MAX232EIN carries DTR, DSR and DCD [decided: owner, 2026-12-19] ([board-periphery.md](board-periphery.md), The serial port).
 
 ### Connector shells
 
@@ -356,7 +367,7 @@ The parts that can't be replaced, and the RS-232 driver, go in machine-pin socke
 | TMS9118 | DIP | 40 | the guide's `vdp/hardware.md`, Pins [measured: rev 1, 2026-11-24] |
 | TL16C550A | PDIP | 40 | [TI-UART p. 2] |
 | TMS4416, × 2 | DIP (NL package) | 18 | [TI-4416 p. 4-85] |
-| MAX232EIN | PDIP | 16 | [TI-MAX232E p. 3] |
+| MAX232EIN, × 2 | PDIP | 16 | [TI-MAX232E p. 3] |
 
 Other sockets, such as the flash's stacked machine-pin sockets and the clock can's, belong to their own designs (arch D7; harden D3, D8).
 
@@ -385,10 +396,10 @@ Other sockets, such as the flash's stacked machine-pin sockets and the clock can
 | SN74ACT245N: CPU, I/O data, clock and RDY, VIA select, slot data, and the slot control buffer (open count) | 6 | 1 | 6 |
 | CD74HCT14E | 1 | 1 | 1 |
 | The 32 MHz can, and the 1.8432 MHz can (open count) | 2 | 1 | 2 |
-| The CF socket's VCC | 1 | 1 | 1 |
+| The CF adapter's power header, after F4 | 1 | 1 | 1 |
 | **0.1 µF in all** | | | **40** |
 
-- **The MAX232E** takes at least 1 µF on VCC instead [TI-MAX232E p. 13], plus its four 1 µF pump capacitors.
+- **Each MAX232EIN** takes at least 1 µF on VCC instead [TI-MAX232E p. 13], plus its four 1 µF pump capacitors.
 - **The regulator** takes C1, C2 and C3 ("The power chain").
 
 **The VDP's branch.** The VDP and the video transistor take +5 V through FB1, with 10–50 µF across the VDP's supply [TI-9118 p. 4-1], as on rev 2. The TMS4416s stay on the main rail, so their refresh spikes stay off the VDP's supply (the guide's `vdp/hardware.md`). FB1 drops 1.4 mV at 275 mA ("The voltage budget"). *(The VDP's supply is filtered.)*
@@ -412,7 +423,7 @@ For the `board-bring-up` change to adopt into its procedure. Each step names the
 
 **Before the first power-up**
 1. **Inspect.** Every IC position has its 0.1 µF capacitor beside it, wired to its supply and ground pins. Each connector's metal shell is soldered to ground-plane pads next to it. *(Every IC is decoupled; connector shells are grounded at the connector.)*
-2. **Empty sockets.** Leave the TMS9118, the TL16C550A, both TMS4416s and the MAX232E out of their sockets. *(Parts that can't be replaced are socketed: the first power-up.)*
+2. **Empty sockets.** Leave the TMS9118, the TL16C550A, both TMS4416s and both MAX232EINs out of their sockets. *(Parts that can't be replaced are socketed: the first power-up.)*
 
 **The supply, from a current-limited bench supply**
 
@@ -434,7 +445,7 @@ For the `board-bring-up` change to adopt into its procedure. Each step names the
 
 **Fit the obsolete parts**
 
-12. Only after steps 1–11 pass, switch off and fit the TMS9118, the TL16C550A, both TMS4416s and the MAX232E.
+12. Only after steps 1–11 pass, switch off and fit the TMS9118, the TL16C550A, both TMS4416s and both MAX232EINs.
 
 **Full load, from the 12 V 2 A adapter**
 
@@ -442,7 +453,7 @@ For the `board-bring-up` change to adopt into its procedure. Each step names the
     - **The slot:** 300 mA on its +5 V, for example about 16 Ω, 2 W, on a cartridge-edge adapter.
     - **The PS/2 ports:** 375 mA across their +5 V, from a keyboard and a mouse or from resistors.
 14. **The regulator at full load.** +5 V at the regulator's output reads 4.85–5.15 V. *(The regulator's output: full load, at the board's load; a bench load on +5 V can take it to 3.5 A.)*
-15. **The farthest IC.** A scope on the supply pin farthest from the regulator, with a 20 MHz limit, shows a lowest point ≥ 4.75 V. The VDP's VCC pin reads ≥ 4.75 V. Record the board's measured current against the budget's 2.36 A. *(Every IC sees 4.75–5.25 V; the VDP's supply under load.)*
+15. **The farthest IC.** A scope on the supply pin farthest from the regulator, with a 20 MHz limit, shows a lowest point ≥ 4.75 V. The VDP's VCC pin reads ≥ 4.75 V. Record the board's measured current against the budget's 2.59 A. *(Every IC sees 4.75–5.25 V; the VDP's supply under load.)*
 16. **The connectors.** Each PS/2 port's +5 V pin reads ≥ 4.5 V, and the slot's +5 V contacts read ≥ 4.75 V. *(The PS/2 ports' power: a keyboard and a mouse at full draw; cartridge power: a cartridge at its limit.)*
 17. **The input fuse and the heat.** After an hour at full load in the closed case:
     - The input fuse hasn't tripped.
@@ -456,7 +467,7 @@ For the `board-bring-up` change to adopt into its procedure. Each step names the
     - The controller keeps running. After the BIOS sends a link reset, it reports both devices' status.
 
     *(Ctrl-Alt-Del resets the machine: a warm reset; the pulse's length. /RESET follows the machine's reset: a reset from the keyboard.)* If the firmware isn't ready at bring-up, the `board-bring-up` change schedules this step for when it is.
-20. **The CF card.** Switched on with a card in the socket, the card answers in True IDE mode at its I/O addresses. A card inserted with the power on answers only after the power is switched off and on. *(The CF card starts in True IDE mode.)*
+20. **The CF card.** Switched on with a card in the adapter, cabled to the IDE header and powered from it, the card answers in True IDE mode at its I/O addresses. A card inserted with the power on answers only after the power is switched off and on. *(The CF card starts in True IDE mode.)*
 
 **Fault tests, with the obsolete parts removed again**
 
@@ -487,7 +498,7 @@ Every requirement in the change's three delta specs, and where it is met.
 | `power-and-reset` | Reset lines that leave the board are separate | Reset: the tree | L31 | step 10 |
 | `power-and-reset` | The CPU's BE and ABORTB are held inactive | Reset: static straps | L32 | step 5 |
 | `power-and-reset` | The CF card starts in True IDE mode | Reset: static straps | — | step 20 |
-| `power-and-reset` | The CF socket's lines pass through series resistors | Connector protection: the CF socket's resistors | the CF paths in `checks/timing.py` (`cf_series`) | — |
+| `power-and-reset` | The CF lines pass through series resistors | Connector protection: the CF lines' resistors | the CF paths in `checks/timing.py` (`cf_series`, `cf_cable_pf`) | — |
 | `power-and-reset` | The RS-232 driver is rated for IEC 61000-4-2 ESD | Connector protection: the RS-232 driver | — | — |
 | `power-and-reset` | Connector shells are grounded at the connector | Connector protection: connector shells | — | step 1 |
 | `power-and-reset` | Parts that can't be replaced are socketed | Sockets | — | steps 2, 12 |
@@ -496,4 +507,4 @@ Every requirement in the change's three delta specs, and where it is met.
 | `power-and-reset` | The regulator doesn't mark the picture | Placement rules | — | step 18 |
 | `power-and-reset` | A power indicator | The power LED | — | steps 4, 5 |
 
-Every requirement is mapped. Two have no bring-up step, because they are checked on paper: the CF resistors by the timing script, and the ESD rating by the MAX232E's datasheet. "+5 V supplies 3.5 A" is met on paper by the budget, and steps 14, 15 and 17 measure the board against it.
+Every requirement is mapped. Two have no bring-up step, because they are checked on paper: the CF resistors by the timing script, and the ESD rating by the MAX232EIN's datasheet. "+5 V supplies 3.5 A" is met on paper by the budget, and steps 14, 15 and 17 measure the board against it.

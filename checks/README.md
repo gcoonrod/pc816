@@ -56,7 +56,7 @@ The script decides by evaluating every path again with both clock figures double
 
 ## Results (2026-12-19)
 
-These come from the figures file as `design-power-and-reset` leaves it. Its only change is to the CF paths, at the end of this section. Rerun the commands after any change to the figures.
+These come from the figures file as `design-board-periphery` leaves it. That change and `design-power-and-reset` changed only the CF paths and IORDY, at the end of this section. Rerun the commands after any change to the figures.
 
 **The standard board, 32 MHz.**
 - **The command:** `uv run checks/timing.py`
@@ -137,5 +137,23 @@ The VIAs give no maximum time to stop driving D0–D7 after PHI2 falls [WDC-VIA 
 | CF IORDY released: read data at the CPU | 32.0 ns | 28.8 ns |
 
 The write data hold is still the tightest CF margin, now 7.3 ns. The IORDY pull-up path and the cycle time don't pass through a resistor.
+
+**What `design-board-periphery` changed.** The CF card now sits in the owner's unterminated CF-to-IDE adapter, on an IDE cable of 15 cm or less, with the 33 Ω at the board's header (its design D13). `cf_cable_pf`, 20 pF a line, budgets the cable and the adapter. 15 cm of 3M 3365 ribbon at 47.5 pF/m is about 7 pF [3M-3365 p. 1], and the rest covers the headers, the adapter's traces and its socket [decided: design]. It joins the card's 50 pF in `cf_series`, which rises from 3.16 ns to 4.42 ns. It also joins IORDY's 30 pF in the pull-up path. No other path moved, and the totals above are unchanged: 82 paths, 0 failing. Every CF path's margin, before and after:
+
+| Path | Before | After |
+|---|---|---|
+| CF strobe width, 8-bit write | 64.3 ns | 63.1 ns |
+| CF address and -CE set up before the strobe | 31.3 ns | 30.1 ns |
+| CF write: data setup before -IOWR rises | 390.3 ns | 389.1 ns |
+| CF write: data hold after -IOWR rises | 7.3 ns | 6.1 ns |
+| CF write: address hold after -IOWR rises | 86.3 ns | 85.1 ns |
+| CF read: address hold after -IORD rises | 18.8 ns | 17.6 ns |
+| CF read: data at the CPU | 141.7 ns | 139.2 ns |
+| CF IORDY low before its first sample | 312.8 ns | 311.6 ns |
+| CF IORDY released: read data at the CPU | 28.8 ns | 27.6 ns |
+| CF IORDY risen through its pull-up within a cycle | 103.6 ns | 92.7 ns |
+| CF cycle time, two back-to-back loads | 398.5 ns | 398.5 ns |
+
+The write data hold is still the tightest CF margin, now 6.1 ns. The model has no term for an AC terminator, which is why the adapter must be unterminated (`ide-port`).
 
 **Adding a path.** Add a `[[path]]` table to the figures file. Any new figure needs its source tag, and the run should show the new path's margin.

@@ -196,8 +196,9 @@ cf_t5      = { value = 50, source = "[CF-20 p. 41]", note = "read data valid bef
 cf_t9      = { value = 20, source = "[CF-20 p. 41]", note = "address hold after the strobe, min" }
 cf_t_a     = { value = 35, source = "[CF-20 p. 41]", note = "IORDY setup: the card pulls IORDY low within this after the strobe falls, if it extends the access" }
 cf_t_rd    = { value = 0, source = "[CF-20 p. 41]", note = "read data valid before IORDY rises, min, if IORDY was low after tA" }
-cf_series_ohms = { value = 33, source = "[decided: owner]", note = "the series resistors on the CF socket's 16 driven lines: D0-D7, A0-A2, -CS0, -CS1, -IORD, -IOWR and -RESET (design-power-and-reset D8). IORDY and INTRQ have none." }
-cf_load_pf = { value = 50, source = "[CF-20 p. 34]", note = "a card's load on each control line, max (note 2). Taken for the address and data lines too, with the socket and trace inside it [decided: design]." }
+cf_series_ohms = { value = 33, source = "[decided: owner]", note = "the series resistors at the IDE header on the CF card's 16 driven lines: D0-D7, A0-A2, -CS0, -CS1, -IORD, -IOWR and -RESET (design-power-and-reset D8; design-board-periphery D13). IORDY and INTRQ have none." }
+cf_load_pf = { value = 50, source = "[CF-20 p. 34]", note = "the card's own load on each control line, max (note 2), with the card in the owner's CF-to-IDE adapter. Taken for the address and data lines too [decided: design]. The cable and the adapter are cf_cable_pf." }
+cf_cable_pf = { value = 20, source = "[decided: design]", note = "the IDE cable's and the unterminated adapter's capacitance per line (design-board-periphery D13): 15 cm of 3M 3365 ribbon at 47.5 pF/m [3M-3365 p. 1] is about 7 pF, and the rest covers the adapter's header, traces and socket and the board's header. Added to the card's load on every CF path and to IORDY's." }
 cf_vih     = { value = 4.05, source = "[CF-20 p. 32]", note = "the high a host must give a CF CMOS input, 0.9 x 4.5 V (note 1): the highest threshold any CF input asks" }
 
 # --- RDY and /WAIT ---
@@ -206,7 +207,7 @@ rdy_trace_pf     = { value = 10, source = "[decided: design]", note = "layout bu
 wait_pullup_ohms = { value = 1000, source = "[decided: design]", note = "the slot's /WAIT pull-up" }
 wait_load_pf     = { value = 30, source = "[decided: design]", note = "layout budget for /WAIT: slot trace, socket and a cartridge" }
 iordy_pullup_ohms = { value = 1000, source = "[decided: design]", note = "the CF's IORDY pull-up, as /WAIT's (write-gal-equations design D7)" }
-iordy_load_pf    = { value = 30, source = "[decided: design]", note = "layout budget for IORDY: the card, its socket, the trace and the wait-state GAL's input, as for /WAIT" }
+iordy_load_pf    = { value = 30, source = "[decided: design]", note = "layout budget for IORDY: the card, the trace and the wait-state GAL's input, as for /WAIT. The cable and the adapter are cf_cable_pf, added in the IORDY path." }
 vcc_min          = { value = 4.75, source = "[decided: design]", note = "the supply's low limit, 5 V - 5%, as the W65C22S's figures require [WDC-VIA p. 43]" }
 
 # --- The slot's promises to cartridges (the expansion-slot spec) ---
@@ -247,11 +248,12 @@ iobuf_on = "io_sel_q + act245_ten"                        # the I/O data buffer 
 wdata_io = "max(wdata_sys + act245_tpd, iobuf_on)"         # write data valid on the I/O bus
 wdata_end = "rise - ff_skew + act245_tdis_min"             # write data driven until this long after the final rise
 wdata_held = "min(cpu_t_dhw + act245_tpd_min, max(act245_tdis_min - ff_skew, bus_float_hold))"  # write data on the system bus held after the final fall (N2)
-# The CF series resistors' delay: the 33 ohm charging the card's load to its highest input threshold, from the
-# lowest supply. It covers the card's read data too, coming back through the same resistors to the I/O '245's
-# 2.0 V threshold, while the I/O bus stays under about 170 pF. Setup, access and width paths are charged it; a
-# hold path charges it to the strobe and gives the data no credit (design-power-and-reset task 4.4).
-cf_series = "cf_series_ohms * cf_load_pf / 1000 * ln(vcc_min / (vcc_min - cf_vih))"
+# The CF series resistors' delay: the 33 ohm charging the card's load and the cable's to the card's highest input
+# threshold, from the lowest supply. It covers the card's read data too, coming back through the same resistors to
+# the I/O '245's 2.0 V threshold, while the I/O bus stays under about 170 pF. Setup, access and width paths are
+# charged it; a hold path charges it to the strobe and gives the data no credit (design-power-and-reset task 4.4).
+# The cable joined the load in design-board-periphery task 3.6, for an unterminated adapter.
+cf_series = "cf_series_ohms * (cf_load_pf + cf_cable_pf) / 1000 * ln(vcc_min / (vcc_min - cf_vih))"
 w1 = "phi2_period"                                         # the PHI2 fall that starts W1
 w1_rise = "phi2_period + rise"                             # the PHI2 rise in W1
 
@@ -750,7 +752,7 @@ note = "from the PHI2 rise that first sees IORDY high: the card released it no l
 [[path]]
 name = "CF IORDY risen through its pull-up within a cycle"
 kind = "at_most"
-have = "iordy_pullup_ohms * iordy_load_pf / 1000 * ln(vcc_min / (vcc_min - gal_vih)) + gal_ts"
+have = "iordy_pullup_ohms * (iordy_load_pf + cf_cable_pf) / 1000 * ln(vcc_min / (vcc_min - gal_vih)) + gal_ts"
 need = "phi2_period"
 note = "as the slot's /WAIT: the 1 kOhm pull-up lifts the released line to the GAL's VIH in time for the next PHI2 rise, so a release adds at most one cycle"
 
