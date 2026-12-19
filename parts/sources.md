@@ -226,3 +226,169 @@ The logic is TI's parts throughout, because worst-case timing differs between ma
 - **Revision:** Rev 4, April 2010
 - **Stored at:** `parts/maxim/DS12885/DS12885-DS12C887A-19-5213-Rev4.pdf`
 - **Retrieved from:** saved by the owner from analog.com, which doesn't answer automated requests
+
+### Power and reset (`design-power-and-reset`)
+
+#### TI-LM2676
+- **Document:** LM2676 SIMPLE SWITCHER Power Converter, High Efficiency, 3A, Step-Down Voltage Regulator (SNVS031N)
+- **Revision:** N, June 2025
+- **Stored at:** `parts/ti/LM2676/lm2676-SNVS031N.pdf`
+- **Retrieved from:** <https://www.ti.com/lit/ds/symlink/lm2676.pdf>, on 2026-12-18. The owner's copy in `/inbox/` is byte-identical (SHA-256 `2f3085e42097cc93be2afc041c6feea9fc1ea056239841dddd39607770bcffc5`).
+
+#### TR-TSR3
+- **Document:** Non-Isolated DC/DC Converter (POL), TSR 3 Series, 3 A, Traco Power
+- **Revision:** October 8, 2026. It carries no revision number.
+- **Stored at:** `parts/traco/TSR3/tsr3-2026-10-08.pdf`
+- **Retrieved from:** <https://www.tracopower.com/sites/default/files/products/datasheets/tsr3_datasheet.pdf>, on 2026-12-18
+
+#### MX-DS1813
+- **Document:** DS1813 5V EconoReset with Pushbutton (Dallas Semiconductor, Maxim)
+- **Revision:** REV 022306, 2006
+- **Stored at:** `parts/maxim/DS1813/DS1813-REV022306.pdf`
+- **Retrieved from:** saved by the owner from <https://www.analog.com/media/en/technical-documentation/data-sheets/DS1813.pdf>. analog.com doesn't answer automated requests.
+
+#### TI-TL7705A
+- **Document:** TL77xxA Supply-Voltage Supervisors (SLVS028K). It covers the TL7702A, TL7705A, TL7709A, TL7712A and TL7715A.
+- **Revision:** K, September 2016
+- **Stored at:** `parts/ti/TL7705A/tl7705a-SLVS028K.pdf`
+- **Retrieved from:** <https://www.ti.com/lit/ds/symlink/tl7705a.pdf>, on 2026-12-18
+
+#### MC-MCP130
+- **Document:** MCP120/130 Microcontroller Supervisory Circuit with Open Drain Output (DS11184D)
+- **Revision:** D, 2001
+- **Stored at:** `parts/microchip/MCP130/MCP120-130-DS11184D.pdf`
+- **Retrieved from:** <https://ww1.microchip.com/downloads/en/DeviceDoc/11184d.pdf>, on 2026-12-18
+
+#### TI-LM2678
+- **Document:** LM2678 SIMPLE SWITCHER Power Converter, High Efficiency, 5A, Step-Down Voltage Regulator (SNVS029L)
+- **Revision:** L, June 2025
+- **Stored at:** `parts/ti/LM2678/lm2678-SNVS029L.pdf`
+- **Retrieved from:** <https://www.ti.com/lit/ds/symlink/lm2678.pdf>, on 2026-12-19
+- **Pages:** printed pages 1–29 are PDF pages 1–29. The package option addendum, which gives the LM2678T-5.0/NOPB's status, is printed "Addendum-Page 1–3" on PDF pages 30–32 and is cited by PDF page.
+
+#### TI-MAX232E
+- **Document:** MAX232E Dual RS-232 Driver and Receiver With IEC61000-4-2 Protection (SLLS723D)
+- **Revision:** D, February 2024. Package option addendum dated 5 December 2026.
+- **Stored at:** `parts/ti/MAX232E/max232e-SLLS723D.pdf`
+- **Retrieved from:** <https://www.ti.com/lit/ds/symlink/max232e.pdf>, on 2026-12-19
+- **Pages:** printed pages 1–15 are PDF pages 1–15. The package option addendum, which gives each order code's status, is printed "Addendum-Page 1–2" on PDF pages 16–17 and is cited as pp. 16–17.
+
+#### TI-4416
+- **Document:** TMS4416, SMJ4416 16,384-Word by 4-Bit Dynamic RAM, in Texas Instruments' *MOS Memory Data Book* (1984)
+- **Revision:** August 1980, revised January 1984
+- **Stored at:** `parts/ti/TMS4416/tms4416-1984-mos-memory-data-book-pp4-85-4-106.pdf`: the sheet's 22 pages only, extracted from the book's PDF pages 125–146. The whole book is 15 MB, SHA-256 `c36a2f30927a1b3c6e9df3bdfa7d895a970051e2a8baf6138f93431db65c3b89`.
+- **Retrieved from:** <https://bitsavers.mirrorservice.org/components/ti/_dataBooks/1984_TI_MOS_Memory_Data_Book.pdf>, on 2026-12-19
+- **Pages:** cited by the book's printed page, 4-85 to 4-106, which are the extract's PDF pages 1–22. The book is a scan with an OCR layer; read figures from page images.
+
+#### BO-MFR
+- **Document:** MF-R Series – PTC Resettable Fuses (Bourns)
+- **Revision:** REV. AR, 09/26
+- **Stored at:** `parts/bourns/MF-R/mf-r-REV-AR.pdf`
+- **Retrieved from:** <https://www.bourns.com/docs/Product-Datasheets/mfr.pdf>, on 2026-12-19
+- **Pages:** no page numbers are printed; cite PDF pages. The electrical table is p. 1, the thermal derating p. 4.
+
+#### BO-MFRHT
+- **Document:** MF-RHT Series – High Temperature PTC Resettable Fuses (Bourns)
+- **Revision:** REV. X, 09/26
+- **Stored at:** `parts/bourns/MF-RHT/mf-rht-REV-X.pdf`
+- **Retrieved from:** <https://www.bourns.com/docs/Product-Datasheets/mfrht.pdf>, on 2026-12-19
+- **Pages:** no page numbers are printed; cite PDF pages. The electrical table is p. 1, the thermal derating p. 2.
+
+#### LF-RXEF
+- **Document:** PPTC Datasheet, RXEF Series, Radial Leaded (Littelfuse PolySwitch)
+- **Revision:** GD, 09/21/22
+- **Stored at:** `parts/littelfuse/RXEF/rxef-GD-2022-09-21.pdf`
+- **Retrieved from:** a distributor's mirror, <https://store.comet.bg/download-file.php?id=28452>, on 2026-12-19. littelfuse.com refuses automated requests, so a newer revision may exist.
+
+#### LF-RUEF
+- **Document:** PPTC Datasheet, RUEF Series, Radial Leaded (Littelfuse PolySwitch)
+- **Revision:** GD, 07/16/21
+- **Stored at:** `parts/littelfuse/RUEF/ruef-GD-2021-07-16.pdf`
+- **Retrieved from:** a distributor's mirror (LCSC), <https://atta.szlcsc.com/upload/public/pdf/source/20230529/DA264F2BEEFC9E6B92C0F3F7D2F1D9D2.pdf>, on 2026-12-19. littelfuse.com refuses automated requests.
+
+#### LF-RUSBF
+- **Document:** PPTC Datasheet, RUSBF Series, Radial Leaded (Littelfuse PolySwitch)
+- **Revision:** GD, 10/26/22
+- **Stored at:** `parts/littelfuse/RUSBF/rusbf-GD-2022-10-26.pdf`
+- **Retrieved from:** a distributor's mirror of Farnell's datasheet 1895856, <https://novapart.co/media/D/5/B/2E69750D05E9BB5D.pdf>, on 2026-12-19. littelfuse.com refuses automated requests.
+
+#### PU-SPM2007
+- **Document:** Power Inductors for National Semiconductor SIMPLE SWITCHER (Pulse; PE-5xxxx, LM259X-Lxx)
+- **Revision:** SPM2007_47, 08/20
+- **Stored at:** `parts/pulse/SPM2007/spm2007-47.pdf`
+- **Retrieved from:** a mirror, <https://static.chipdip.ru/lib/439/DOC012439133.pdf>, on 2026-12-19. Pulse's own copy wasn't reachable.
+- **Pages:** printed pages 1–4 are PDF pages 1–4. PDF page 5 is a distributor's cover.
+
+#### BO-2100LL
+- **Document:** 2100LL Series High Current Toroidal Inductors (Bourns)
+- **Revision:** REV. 01/11
+- **Stored at:** `parts/bourns/2100LL/2100LL-REV-01-11.pdf`
+- **Retrieved from:** <https://www.bourns.com/docs/Product-Datasheets/2100LL_series.pdf>, on 2026-12-19
+- **Pages:** cited by the catalog page printed on it: p. 23.3 is PDF page 1.
+
+#### MU-1400
+- **Document:** 1400 Series Radial Lead Inductors (Murata Power Solutions)
+- **Revision:** KMP_1400C_E01
+- **Stored at:** `parts/murata/1400/kmp-1400c-e01.pdf`
+- **Retrieved from:** <https://pim.murata.com/asset/pim4/inductor/KMP_1400_PDF_INDUCTOR>, on 2026-12-19
+
+#### WE-7447017
+- **Document:** WE-FI Line Choke 7447017 (Würth Elektronik)
+- **Revision:** 008.000, 2020-12-14
+- **Stored at:** `parts/wurth/7447017/7447017-rev008.pdf`
+- **Retrieved from:** <https://www.we-online.com/components/products/datasheet/7447017.pdf>, on 2026-12-19
+
+#### NI-UPM
+- **Document:** Aluminum Electrolytic Capacitors, UPM series (Nichicon)
+- **Revision:** CAT.8100M
+- **Stored at:** `parts/nichicon/UPM/e-upm-CAT8100M.pdf`
+- **Retrieved from:** <https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-upm.pdf>, on 2026-12-19
+- **Pages:** no page numbers are printed; cite PDF pages. The series' specifications are p. 1, the 10 V ratings p. 3, the 35 V ratings p. 6.
+
+#### VS-SB5xx
+- **Document:** SB520 thru SB560 Schottky Barrier Rectifiers (Vishay General Semiconductor), document 88721
+- **Revision:** 19-Oct-09
+- **Stored at:** `parts/vishay/SB5xx/sb520-88721.pdf`
+- **Retrieved from:** <https://www.vishay.com/docs/88721/sb520.pdf>, on 2026-12-19
+
+#### SS-PJ002AH
+- **Document:** PJ-002AH DC Power Jack (Same Sky)
+- **Revision:** 09/12/2024
+- **Stored at:** `parts/samesky/PJ-002AH/pj-002ah-2024-09-12.pdf`
+- **Retrieved from:** <https://www.sameskydevices.com/product/resource/pj-002ah.pdf>, on 2026-12-19
+
+#### SS-PJ102AH
+- **Document:** PJ-102AH DC Power Jack (Same Sky)
+- **Revision:** 09/12/2024
+- **Stored at:** `parts/samesky/PJ-102AH/pj-102ah-2024-09-12.pdf`
+- **Retrieved from:** <https://www.sameskydevices.com/product/resource/pj-102ah.pdf>, on 2026-12-19
+
+#### SS-PJ002A
+- **Document:** PJ-002A DC Power Jack (Same Sky)
+- **Revision:** 03/11/2025
+- **Stored at:** `parts/samesky/PJ-002A/pj-002a-2025-03-11.pdf`
+- **Retrieved from:** <https://www.sameskydevices.com/product/resource/pj-002a.pdf>, on 2026-12-19
+
+#### ES-100
+- **Document:** 100 Series Toggle Switches (E-Switch)
+- **Revision:** the sheet is dated 11.4.2025, and its drawings 2024
+- **Stored at:** `parts/e-switch/100/100-series.pdf`
+- **Retrieved from:** E-Switch's datasheet host, <https://configured-product-images.s3.amazonaws.com/Datasheets/100.pdf>, on 2026-12-19
+
+#### WE-74276032
+- **Document:** WE-WAFB Sleeve Choke 74276032 (Würth Elektronik)
+- **Revision:** 004.000, 2024-12-27
+- **Stored at:** `parts/wurth/74276032/74276032-rev004.pdf`
+- **Retrieved from:** <https://www.we-online.com/components/products/datasheet/74276032.pdf>, on 2026-12-19
+
+#### VS-TLL440
+- **Document:** TLLG440x / TLLx440x Low Current LED in Ø 3 mm Tinted Diffused Package (Vishay Semiconductors), document 83029
+- **Revision:** 2.7, 05-Jul-2022
+- **Stored at:** `parts/vishay/TLLx440x/tllx440x-83029-rev2.7.pdf`
+- **Retrieved from:** <https://www.vishay.com/docs/83029/tllx440x.pdf>, on 2026-12-19
+
+#### AA-576802
+- **Document:** 576802B00000G, a TO-220 plug-in heatsink with four spring clips: Aavid's product printout (Aavid is now Boyd)
+- **Revision:** a web printout made in 2017, not a formal datasheet
+- **Stored at:** `parts/boyd/576802B00000G/576802B00000G-aavid-printout-2017.pdf`
+- **Retrieved from:** Farnell's copy, <https://www.farnell.com/datasheets/2552796.pdf>, on 2026-12-19. Boyd's site refuses automated requests.
