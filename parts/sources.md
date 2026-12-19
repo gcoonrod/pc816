@@ -266,7 +266,7 @@ The logic is TI's parts throughout, because worst-case timing differs between ma
 - **Revision:** L, June 2025
 - **Stored at:** `parts/ti/LM2678/lm2678-SNVS029L.pdf`
 - **Retrieved from:** <https://www.ti.com/lit/ds/symlink/lm2678.pdf>, on 2026-12-19
-- **Pages:** printed pages 1–29 are PDF pages 1–29. The package option addendum, which gives the LM2678T-5.0/NOPB's status, is printed "Addendum-Page 1–3" on PDF pages 30–32 and is cited by PDF page.
+- **Pages:** printed pages 1–29 are PDF pages 1–29. The package option addendum, which gives the LM2678T-5.0/NOPB's status, is printed "Addendum-Page 1–3" on PDF pages 30–32 and is cited by PDF page. The NDZ0007B package drawing, the TO-220 outline with its formed leads, is PDF page 38, also cited by PDF page.
 
 #### TI-MAX232E
 - **Document:** MAX232E Dual RS-232 Driver and Receiver With IEC61000-4-2 Protection (SLLS723D)
@@ -643,3 +643,49 @@ Filed from the spike `research/2026-12-19-periphery-parts-spike.md`, which recor
 - **Revision:** B, 2024
 - **Stored at:** `parts/microchip/PICkit5/pickit5-users-guide-DS50003525B.pdf`
 - **Retrieved from:** <http://ww1.microchip.com/downloads/aemDocuments/documents/DEV/ProductDocuments/UserGuides/MPLAB-PICkit-5-In-Circuit-Debugger-Users-Guide-50003525.pdf>, on 2026-12-19
+
+### The 5 A supply (`plan-5a-supply`)
+
+Filed from the spike `research/2026-12-19-5a-supply-parts-spike.md`, which records each file's SHA-256. The alternates are filed too, because the spike cites them.
+
+#### BY-BLC
+- **Document:** *Board Level Cooling*, Boyd's catalogue of board-level heatsinks. Aavid and Thermalloy parts are now Boyd's.
+- **Revision:** none printed. The PDF was created 2024-07-25 and modified 2024-10-16.
+- **Stored at:** `parts/boyd/board-level-catalog/boyd-board-level-cooling-2024-10.pdf`
+- **Retrieved from:** <https://info.boydcorp.com/hubfs/Thermal/Air-Cooling/Boyd-Board-Level-Heatsinks-Catalog.pdf>, on 2026-12-19
+- **Pages:** printed pp. 4–12 are PDF pp. 5–13, and printed pp. 25–61 are PDF pp. 27–63. The 529702B02500G is on printed p. 56.
+
+#### WV-647
+- **Document:** 647 and 657 series board-level heatsinks, a catalogue spread (Wakefield-Vette)
+- **Revision:** none printed. The PDF was modified 2020-08-18.
+- **Stored at:** `parts/wakefield/647/647-657-catalog-2020-08.pdf`
+- **Retrieved from:** <https://wakefieldthermal.com/content/data_sheets/647%20%281%29.pdf>, on 2026-12-19
+- **Pages:** one PDF page holds printed p. 72 (left half, the 647) and p. 73 (right half)
+
+#### OH-FR
+- **Document:** F and R Series Heatsinks (Ohmite)
+- **Revision:** none printed. The PDF is dated 2025-08-13.
+- **Stored at:** `parts/ohmite/F-R/f-and-r-series-heatsinks-2025-08.pdf`
+- **Retrieved from:** DigiKey's copy, <https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/7182/f-and-r-series-heatsinks.pdf>, on 2026-12-19. Ohmite's own link returned a 1-byte file.
+- **Pages:** printed pp. 176–177 are PDF pp. 1–2
+
+#### PJ-SBM1045
+- **Document:** SBM1045VSS Low VF Schottky Rectifier (Panjit)
+- **Revision:** REV.01, April 21, 2016
+- **Stored at:** `parts/panjit/SBM1045VSS/sbm1045vss-rev01-2016-04-21.pdf`
+- **Retrieved from:** <https://www.panjit.com.tw/upload/datasheet/SBM1045VSS.pdf>, on 2026-12-19
+- **Pages:** printed "PAGE . 1–4"
+
+#### PJ-SBM845
+- **Document:** SBM845LSS Ultra Low VF Schottky Rectifier (Panjit)
+- **Revision:** REV.01, May 4, 2016
+- **Stored at:** `parts/panjit/SBM845LSS/sbm845lss-rev01-2016-05-04.pdf`
+- **Retrieved from:** <https://www.panjit.com.tw/upload/datasheet/SBM845LSS.pdf>, on 2026-12-19
+- **Pages:** printed "PAGE . 1–4"
+
+#### ON-80SQ045N
+- **Document:** 80SQ045N Axial Lead Rectifier, 80SQ045N/D (onsemi)
+- **Revision:** Rev. 4, October 2024
+- **Stored at:** `parts/onsemi/80SQ045N/80sq045n-d-rev4.pdf`
+- **Retrieved from:** <https://www.onsemi.com/pdf/datasheet/80sq045n-d.pdf>, on 2026-12-19
+- **Pages:** printed pp. 1–3 are PDF pp. 1–3. PDF p. 4 is the case outline and p. 5 the legal page.

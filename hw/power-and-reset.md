@@ -1,24 +1,24 @@
 # Power, reset and connector protection
 
-**Status:** the hardware record of the change `design-power-and-reset`, for the schematic change to draw from, as it draws the GALs from [logic/README.md](../logic/README.md). The decisions and their reasons are in the change's [design](../openspec/changes/archive/2026-12-19-design-power-and-reset/design.md) ("D*n*" below). The parts research, the current budget's working and every citation checked are in [the parts spike](../research/2026-12-19-power-parts-spike.md).
+**Status:** the hardware record of the change `design-power-and-reset`, for the schematic change to draw from, as it draws the GALs from [logic/README.md](../logic/README.md). The decisions and their reasons are in the change's [design](../openspec/changes/archive/2026-12-19-design-power-and-reset/design.md) ("D*n*" below). The parts research, the current budget's working and every citation checked are in [the parts spike](../research/2026-12-19-power-parts-spike.md). The change `plan-5a-supply` raised the +5 V plan from 3.5 A to 5 A. Its [design](../openspec/changes/plan-5a-supply/design.md) ("5 A D*n*" below) and [its parts spike](../research/2026-12-19-5a-supply-parts-spike.md) cover the adapter, the input fuse, C1A, the heatsink, the catch diode, the input side and the cooling.
 
-**Sources.** Tags follow `docs/vdp-uart-guide/README.md`. Keys are in [parts/sources.md](../parts/sources.md) and the guide's [sources.md](../docs/vdp-uart-guide/sources.md). Stock figures were read on 2026-12-19 from findchips.com's republished rows and DigiKey's Canadian site. DigiKey's .com site, Mouser and Octopart refused automated requests, so check them before ordering. The arithmetic for the voltage and input budgets is in `/private/tmp/claude-503/s/870766957060/scratchpad/hw/scripts/power_budget.py`, run with `python3 -I`. That script and worker C's, below, live in the session's scratchpad, as the spike's do, and not in the repo. Each figure here gives its inputs beside it, so it can be recomputed without them.
+**Sources.** Tags follow `docs/vdp-uart-guide/README.md`. Keys are in [parts/sources.md](../parts/sources.md) and the guide's [sources.md](../docs/vdp-uart-guide/sources.md). Stock figures were read on 2026-12-19 from findchips.com's republished rows and DigiKey's Canadian site. DigiKey's .com site, Mouser and Octopart refused automated requests, so check them before ordering. The arithmetic for the voltage and input budgets is in `/private/tmp/claude-503/s/870766957060/scratchpad/hw/scripts/power_budget.py`, run with `python3 -I`. The input side and the cooling come from `/private/tmp/claude-503/s/870766957060/scratchpad/p5a/scripts/plan5a_tables.py`, also run with `python3 -I`. These scripts and worker C's, below, live in the session's scratchpad, as the spikes' do, and not in the repo. Each figure here gives its inputs beside it, so it can be recomputed without them.
 
 ## The power chain
 
-Meets, in `power-and-reset`: "A 12 V input on a barrel jack, with a power switch", "A reversed input does no damage", "The regulator's output is 4.85–5.15 V", "+5 V supplies 3.5 A". In `expansion-slot`: "Cartridge power", for the slot's fuse.
+Meets, in `power-and-reset`: "A 12 V input on a barrel jack, with a power switch", "A reversed input does no damage", "The regulator's output is 4.85–5.15 V", "+5 V supplies 5 A". In `expansion-slot`: "Cartridge power", for the slot's fuse.
 
 ```
- 12 V 2 A adapter, 5.5 x 2.1 mm plug, centre +
+ 12 V 4 A adapter, 5.5 x 2.1 mm plug, centre +
       |
  J1  PJ-002AH barrel jack
       |
- F1  RUEF250 polyfuse --> SW1 100SP1T1B1M2QEH toggle --> D1 SB540 (series)
+ F1  RUEF500 polyfuse --> SW1 100SP1T1B1M2QEH toggle --> D1 SB540 (series)
       |
- C1  UPM1V102MHD 1000 uF 35 V  (+ C1A, a place for a second)  ||  C2 0.1-0.47 uF ceramic
+ C1, C1A  2 x UPM1V102MHD 1000 uF 35 V, in parallel  ||  C2 0.1-0.47 uF ceramic
       |
- U1  LM2678T-5.0, on a 576802B00000G clip-on heatsink
-      |   pin 1 SW --> L1 22 uH --+--> +5 V     D2 SB540 catch diode, SW to GND
+ U1  LM2678T-5.0, bolted to a 529702B02500G heatsink
+      |   pin 1 SW --> L1 22 uH --+--> +5 V     D2 SBM1045VSS catch diode, SW to GND
       |   pin 3 CB: 0.01 uF to SW  |           C3 UPM1A222MHD 2200 uF 10 V, at +5 V
       |   pin 7 ON/OFF: open       |
       |                            +--> +5 V main rail (board, about 2.59 A max)
@@ -33,18 +33,18 @@ Reference designators here are for reading the document. The schematic change as
 
 | Position | Part | Rating that qualifies it | Source | Stock, 2026-12-19 [inference; web: findchips.com, digikey.ca] |
 |---|---|---|---|---|
-| Adapter | 12 V, 2 A, 5.5 × 2.1 mm plug, centre positive | supplies the budget's 1.75 A (the input side, below) | [decided: owner; kept, decided: owner, 2026-12-19] | the owner's |
+| Adapter | 12 V, 4 A, 5.5 × 2.1 mm plug, centre positive. Not a 5.5 × 2.5 mm plug, which fits the jack's 2.0 mm pin loosely (5 A D8) | supplies 2.95 A at the 5 A plan and 1.83 A at the budget (the input side, below) | [decided: owner, 2026-12-19] | the owner's to buy |
 | Jack J1 | Same Sky PJ-002AH | 5.0 A, 24 V DC; 2.0 mm pin; 30 mΩ | [SS-PJ002AH p. 1] | Newark 1,450; TME 1,600 |
-| Input fuse F1 | Littelfuse RUEF250 | holds 2.50 A at 20 °C and 1.93 A at 50 °C; trips at 5.00 A; 30 V; ≤ 0.07 Ω after a trip | [LF-RUEF pp. 1–2] | TME 1,407 (RUEF250-AP); IBS 76,842 |
+| Input fuse F1 | Littelfuse RUEF500 (5 A D6) | holds 5.00 A at 20 °C and 3.85 A at 50 °C; trips at 10.00 A; 30 V; ≤ 0.05 Ω after a trip; 20 AWG leads | [LF-RUEF pp. 1–3] | DigiKey CA 28,041 |
 | Switch SW1 | E-Switch 100SP1T1B1M2QEH, SPDT on–on used as on–off, vertical PCB pins, threaded bushing and nut | 5 A resistive at 28 V DC (silver contacts); 10 mΩ | [ES-100 p. 1] | Newark 476 and 184; TME 386; RS 173 |
 | Series diode D1 | Vishay SB540-E3/54 | 40 V; 5.0 A; VF ≤ 0.48 V at 5 A; TJ ≤ 150 °C | [VS-SB5xx p. 1] | Newark 4,647; TME 2,361; RS 703 |
-| Input capacitor C1 | Nichicon UPM1V102MHD. Alternate: the shorter UPM1V102MHD6, 16 × 20 mm, 0.034 Ω, 1.77 A [NI-UPM p. 6], which still carries the 1.75 A at the full plan | 1000 µF; 35 V; 1.98 A RMS; ≤ 0.029 Ω at 100 kHz | [NI-UPM p. 6] | Newark 173; the MHD6: Newark 1,855, RS 1,323 |
+| Input capacitors C1 and C1A | 2 × Nichicon UPM1V102MHD in parallel (5 A D7). Alternate: 2 × the shorter UPM1V102MHD6, 16 × 20 mm, 0.034 Ω, 1.77 A each [NI-UPM p. 6], now Not For New Designs at DigiKey; check the MHD6AA first | 1000 µF; 35 V; 1.98 A RMS; ≤ 0.029 Ω at 100 kHz, each. Two carry 3.96 A, against 2.45 A at 5 A | [NI-UPM p. 6] | DigiKey CA 40, with a 23-week lead time: buy both early. The MHD6: 526; the MHD6AA: 748 |
 | Input ceramic C2 | 0.1–0.47 µF ceramic, 50 V | beside C1 | [TI-LM2678 p. 13] | commodity |
 | Regulator U1 | TI LM2678T-5.0/NOPB, TO-220-7 | 4.85–5.15 V at 0.1–5 A, 8–40 V in, full TJ; current limit 5.75–8.75 A | [TI-LM2678 pp. 1, 5, 6] | TME 176; TI "in stock" |
-| Heatsink | Boyd (Aavid) 576802B00000G, clipped to U1's tab with compound | 27.3 °C/W; 19.05 mm tall | [AA-576802 p. 1] | Newark 1,403; Sager 8,554 |
+| Heatsink | Boyd 529702B02500G, bolted to U1's tab with an M3 screw and compound (5 A D4) [decided: owner, 2026-12-19]. Alternate: Wakefield-Vette 647-10ABEP, 8.2 °C/W at 4 W [WV-647 p. 72] | 7.5 °C/W at 4 W and about 8.7 °C/W at 2 W, read from its curve; 25.40 mm tall; 41.91 × 25.40 mm; two solder pins on 25.40 mm centres; a Ø3.17 mm hole 18.29 mm up | [BY-BLC p. 56; inference] | DigiKey CA 4,344 |
 | Boost capacitor | 0.01 µF, 50 V ceramic, pin 3 to pin 1 | | [TI-LM2678 pp. 14, 15] | commodity |
 | Inductor L1 | Bourns 2100LL-220-V-RC toroid if DigiKey or Mouser has it; otherwise Murata 1422311C [decided: owner, 2026-12-19] | 22 µH (L41 needs 5.22 A [TI-LM2678 p. 17]). Bourns: 7.5 A, ≤ 12 mΩ. Murata: 11 A, ≤ 14 mΩ, unshielded | [BO-2100LL p. 23.3; MU-1400 p. 1] | Bourns: Avnet 0, RS 0, orderable. Murata: Newark 882 |
-| Catch diode D2 | Vishay SB540-E3/54 | as D1; above the 3.5 A load and the 15 V input [TI-LM2678 p. 15] | [VS-SB5xx p. 1] | as D1 |
+| Catch diode D2 | Panjit SBM1045VSS, axial DO-201AD (5 A D5) [decided: owner, 2026-12-19]. Alternate: Panjit SBM845LSS, 8 A [PJ-SBM845 p. 1] | 45 V; 10 A, above the 5 A load [TI-LM2678 p. 15] and the LM2678's 8.75 A maximum current limit [TI-LM2678 p. 6]; VF ≤ 0.47 V at 10 A; 38 °C/W; TJ ≤ 150 °C | [PJ-SBM1045 p. 1] | DigiKey CA 3,439 |
 | Output capacitor C3 | Nichicon UPM1A222MHD. Alternate: the UPM1A222MHD6, 0.039 Ω, 1.60 A [NI-UPM p. 3] | 2200 µF; 10 V; 1.71 A RMS; ≤ 0.034 Ω at 20 °C and 0.068 Ω at −10 °C, 100 kHz. Matches the table's PL C5 [TI-LM2678 pp. 17, 20] | [NI-UPM p. 3] | Newark 29; Unikey 30. Thin: buy early. The MHD6: Unikey 656 |
 | PS/2 fuse F2 | Littelfuse RUSBF075 | holds 0.75 A at 20 °C and 0.60 A at 50 °C; trips at 1.30 A; 6 V; ≤ 0.23 Ω after a trip | [LF-RUSBF pp. 1–2] | DigiKey 6,699 |
 | Slot fuse F3 | Littelfuse RUSBF110 | holds 1.10 A at 20 °C and 0.92 A at 50 °C; trips at 2.2 A; 16 V; ≤ 0.140 Ω after a trip | [LF-RUSBF pp. 1–2] | DigiKey 561, 17 weeks. Backup: RUEF135 (0.13 Ω, 30 V [LF-RUEF p. 1]), DigiKey 25,911 |
@@ -55,9 +55,8 @@ Reference designators here are for reading the document. The schematic change as
 
 - **The order** is fuse, switch, diode (D1). The diode blocks a reversed adapter, passing at most its leakage, 0.5 mA at 40 V and 25 °C [VS-SB5xx p. 1].
 - **ON/OFF is left open,** which means on. Its internal pull-up is about 20 µA, and it must not see more than 6 V [TI-LM2678 p. 11].
-- **The highest input** is taken as 15 V [inference]. C1's 35 V is more than 1.3 × 15 V, and both diodes' 40 V is more than 2.5 times it [TI-LM2678 p. 13; VS-SB5xx p. 1].
-- **Check the adapter's plug on the PJ-002AH before the PCB order.** A 5.5 × 2.1 mm plug on a 2.0 mm pin is the usual pairing, but no source states it [inference].
-- **If a bring-up measurement shows the board well under 3 A,** an LM2676T-5.0 fits the same footprint and takes the same support parts (D2).
+- **The highest input** is taken as 15 V [inference]. C1's 35 V is more than 1.3 × 15 V, and the diodes' 40 V and 45 V are more than 2.5 times it [TI-LM2678 p. 13; VS-SB5xx p. 1; PJ-SBM1045 p. 1].
+- **Check the adapter's plug on the PJ-002AH before the PCB order.** Many 12 V 4 A adapters have a 5.5 × 2.5 mm plug, which fits the 2.0 mm pin loosely [SS-PJ002AH p. 1; inference]. Buy one with a 5.5 × 2.1 mm plug. That is the usual pairing for a 2.0 mm pin, but no source states it [inference].
 
 ## The current budget
 
@@ -171,11 +170,11 @@ These replace the power change's two allowances, 100 mA for the beeper and 15 mA
 | Keyboard | 275 | [IBM-KBD p. 50] |
 | Mouse | 100 | [inference] |
 | Cartridge | 300 | [decided: owner] |
-| **Total** | **3,265.8, about 3.27 A, against the 3.5 A plan** [decided: owner, 2026-12-19] | |
+| **Total** | **3,265.8, about 3.27 A, against the 5 A plan** [decided: owner, 2026-12-19] (`plan-5a-supply`) | |
 
 - **Recomputed** from the unrounded figures by worker C's script, rerun on 2026-12-19: board 2,364.8 mA, total 3,039.8 mA. The tables show each row rounded to 0.1 mA, so their rows sum to within 0.3 mA of these. `design-board-periphery` then took out the 115 mA of allowances and added its 341.0 mA of rows: board 2,590.8 mA, total 3,265.8 mA.
-- **Within the plan:** 3.27 A ≤ 3.5 A, with 234 mA to spare. *(+5 V supplies 3.5 A.)*
-- **The largest uncertainty adds current.** ACT inputs driven at a GAL's 2.4 V high could draw up to about 225 mA more than the ΔICC counted here [TI-HCT14 p. 5; inference]. If the two SRAMs also drew their 60 mA minimum-cycle figure instead of the 30.4 mA interpolated to 8 MHz, that would add 59 mA [AM-SRAM p. 3; inference]. Both together would give about 3.55 A, 50 mA over the plan. That needs every bound to hold at once, the GAL rows' 15 MHz figure included, so bring-up step 15's measurement settles it [inference].
+- **Within the plan:** 3.27 A ≤ 5 A, with 1,734 mA to spare. The plan was 3.5 A until `plan-5a-supply`; the loads didn't change [decided: owner, 2026-12-19]. *(+5 V supplies 5 A.)*
+- **The largest uncertainty adds current.** ACT inputs driven at a GAL's 2.4 V high could draw up to about 225 mA more than the ΔICC counted here [TI-HCT14 p. 5; inference]. If the two SRAMs also drew their 60 mA minimum-cycle figure instead of the 30.4 mA interpolated to 8 MHz, that would add 59 mA [AM-SRAM p. 3; inference]. Both together would give about 3.55 A, which still leaves about 1.45 A of the plan. That needs every bound to hold at once, the GAL rows' 15 MHz figure included, so bring-up step 15's measurement settles it [inference].
 - **The largest single entry** is the GAL rows, 1,095 mA. They are taken at 15 MHz with the outputs open [MC-22V10 p. 4; MC-16V8C p. 4], so they overstate the seven GALs that aren't clocked.
 - **Not counted,** but each would add to the board if a later change adopts it:
   - A second slot control package, about +1.9 mA.
@@ -188,7 +187,7 @@ Meets, in `power-and-reset`: "Every IC sees 4.75–5.25 V", "The PS/2 ports' pow
 
 **The rail's low point.**
 - **The regulator's floor** is 4.85 V at every load to 5 A, every input from 8 to 40 V and every junction temperature [TI-LM2678 p. 5].
-- **The ripple** is about 0.85 A p-p at 15 V in, 225 kHz and the inductor sagged to about 17.9 µH, at 3.04 A or 3.5 A [TI-LM2678 p. 6; BO-2100LL p. 23.3; inference]. That is under the 30% the datasheet's tables assume [TI-LM2678 p. 13].
+- **The ripple** is about 0.85 A p-p at 15 V in, 225 kHz and the inductor sagged to about 17.9 µH, at 3.04 A or 3.5 A, either side of the budget's 3.27 A [TI-LM2678 p. 6; BO-2100LL p. 23.3; inference]. That is under the 30% the datasheet's tables assume [TI-LM2678 p. 13].
 - **C3's impedance** turns that into a low excursion of 14 mV at 20 °C and 29 mV at −10 °C [NI-UPM p. 3; inference]. The budget takes 29 mV.
 - **So the rail's low point is 4.821 V** at the regulator. Its high point is 5.15 V + 29 mV = 5.179 V, under 5.25 V.
 
@@ -204,45 +203,81 @@ Meets, in `power-and-reset`: "Every IC sees 4.75–5.25 V", "The PS/2 ports' pow
 - **The main rail's 71 mV** covers about 2.59 A. That is about 27 mΩ of +5 V and ground path to the farthest IC, which needs a ground plane and a +5 V pour or wide traces [inference]. Bring-up step 15 measures it.
 - **With C3's alternate,** the UPM1A222MHD6 at 0.039 Ω [NI-UPM p. 3], the excursion grows in proportion, to about 33 mV at −10 °C. That takes about 4 mV from each margin, and the slot keeps about 25 mV [inference].
 - **Not counted:** switching spikes through C3's inductance, and load transients. The scope at bring-up step 15, with a 20 MHz limit, sees them [inference].
+- **This budget is worked at the budget's load.** At the full 5 A plan, L1 sags to about 14.5 µH, the ripple grows to about 1.04 A p-p at 15 V, and C3's low excursion to about 35 mV at −10 °C [BO-2100LL p. 23.3; NI-UPM p. 3; inference]. The copper drop grows with the current too. A change that uses the spare redoes this budget (`plan-5a-supply`, design Non-Goals).
 
 ## The input side
 
-Meets, in `power-and-reset`: "The input current is limited by a resettable fuse", and the heat side of "+5 V supplies 3.5 A".
+Meets, in `power-and-reset`: "The input current is limited by a resettable fuse", and the heat side of "+5 V supplies 5 A".
 
-| Figure | At the power change's budget, 3.04 A out | At the plan, 3.5 A out | The part's rating | Source |
+From [the 5 A spike](../research/2026-12-19-5a-supply-parts-spike.md), section 1.4, by 5 A D9's method.
+- **The duty cycle:** D = (Vout + VF2) ÷ (VIN at U1 − I × RDS), with VIN at U1 taken after the drops in F1, J1, SW1 and D1.
+- **Inputs:**
+  - U1: RDS 0.225 Ω and IQ 6 mA, the maxima, with switching scaled from the power spike's 0.43 W at 3 A [TI-LM2678 p. 6].
+  - F1 0.05 Ω [LF-RUEF p. 1]; J1 30 mΩ [SS-PJ002AH p. 1]; SW1 10 mΩ [ES-100 p. 1].
+  - D1 0.48 V [VS-SB5xx p. 1]; D2 0.47 V [PJ-SBM1045 p. 1].
+  - L1 12 mΩ [BO-2100LL p. 23.3]; C1 and C1A 29 mΩ each [NI-UPM p. 6].
+- **Conditions:** the adapter at its lowest, 11.3 V, and the case air at 50 °C.
+
+| Figure | The budget, 3.27 A out | The plan, 5 A out | The part's rating | Source |
 |---|---|---|---|---|
-| Input power and current, at 11.3 V | 18.2 W, 1.61 A (at 86%) | 21.5 W, 1.90 A (at 84%) | the adapter: 2 A | [TI-LM2676 p. 5; TI-LM2678 p. 5; inference] |
-| F1's hold at 50 °C | 1.61 A | 1.90 A | 1.93 A | [LF-RUEF p. 2] |
-| F1's drop, at its highest resistance | 113 mV | 133 mV | | [LF-RUEF p. 1; inference] |
-| C1's ripple current: I × √(D(1 − D)), D ≈ 0.49 | 1.52 A | 1.75 A | 1.98 A at 105 °C | [NI-UPM p. 6; TI-LM2678 p. 13; inference] |
-| D1's dissipation, typical / bound | 0.58 W / 0.77 W | 0.70 W / 0.91 W | | [VS-SB5xx pp. 1–2; inference] |
-| D1's junction at 50 °C, at the bound, 25 °C/W | 69 °C | 73 °C | 150 °C | [VS-SB5xx pp. 1–2; inference] |
-| D2's average current and dissipation | 1.55 A, 0.55 W | 1.77 A, 0.64 W | 5.0 A | [VS-SB5xx pp. 1–2; inference] |
-| L1's peak current | about 3.4 A | about 3.9 A | Bourns 7.5 A; Murata 11 A | [BO-2100LL p. 23.3; MU-1400 p. 1; inference] |
-| U1's peak switch current | about 3.4 A | about 3.9 A | current limit ≥ 5.75 A | [TI-LM2678 p. 6; inference] |
-| J1 and SW1 | 1.61 A | 1.90 A | 5 A each | [SS-PJ002AH p. 1; ES-100 p. 1] |
+| U1's input, and the duty cycle | 10.66 V; D = 0.567 | 10.55 V; D = 0.596 | | [inference] |
+| Input power and current, from 11.3 V, and the efficiency from the adapter | 20.7 W, 1.83 A; 81% | 33.3 W, 2.95 A; 77% | the adapter: 48 W, 4 A | [inference] |
+| F1's hold at 50 °C | 1.83 A | 2.95 A | 3.85 A | [LF-RUEF p. 2] |
+| F1's drop, at its highest resistance | 92 mV | 147 mV | | [LF-RUEF p. 1; inference] |
+| C1 and C1A's ripple current: I × √(D(1 − D)) | 1.62 A | 2.45 A | 3.96 A, 1.98 A each at 105 °C | [NI-UPM p. 6; inference] |
+| D1's dissipation at its 0.48 V bound, and its junction at 25 °C/W | 0.88 W, 72 °C | 1.42 W, 85 °C | 5.0 A; 150 °C | [VS-SB5xx pp. 1–2; inference] |
+| D2's average current, its dissipation at its 0.47 V bound, and its junction at 38 °C/W | 1.42 A, 0.67 W, 75 °C | 2.02 A, 0.95 W, 86 °C | 10 A; 150 °C | [PJ-SBM1045 p. 1; inference] |
+| L1's peak current, at 15 V in | 3.71 A | 5.52 A | Bourns 7.5 A; Murata 11 A | [BO-2100LL p. 23.3; MU-1400 p. 1; inference] |
+| U1's peak switch current, at 15 V in | 3.71 A | 5.52 A | current limit ≥ 5.75 A | [TI-LM2678 p. 6; inference] |
+| J1 and SW1 | 1.83 A | 2.95 A | 5 A each | [SS-PJ002AH p. 1; ES-100 p. 1] |
 
-- **The budget is now 3.27 A** (`design-board-periphery`). Every figure at that load lies between this table's two columns, inside its part's rating. By linear interpolation the adapter supplies about 1.75 A [inference].
-- **The adapter, not the fuse, may stop a short.** A 12 V 2 A adapter is likely to limit its own current below F1's 5.00 A trip. F1 then guards against a larger adapter [decided: owner, 2026-12-19]. *(The input current is limited by a resettable fuse: a short behind the fuse.)*
-- **At the full plan the 2 A adapter has little margin:** 1.90 A. The budget's bound needed 1.61 A at 3.04 A, and about 1.75 A at 3.27 A [decided: owner, 2026-12-19; inference].
-- **C1's margin is 13% at the full plan.** A second UPM1V102MHD in parallel, at the place C1A, would match the LM2678's own table entries, which carry about 2.5 A [TI-LM2678 pp. 17, 21; inference].
+- **From 12 V** the input is 1.72 A at the budget and 2.75 A at 5 A [inference].
+  - D2 then carries more: 1.05 W, with a junction of 90 °C, at 5 A.
+  - C1 and C1A's ripple rises a little, to 2.49 A.
+  - Every other part carries less.
+- **The adapter's margin.** At 5 A it supplies at most 33.3 W, 70% of its 48 W [inference].
+  - The 77% here is a bound. It takes U1's and the diodes' worst figures, and it counts D1, F1, J1 and SW1.
+  - TI's typical efficiency for the regulator alone, at 12 V and 5 A, is 84% [TI-LM2678 p. 5]. That would be 29.8 W at U1's input [inference].
+- **The fuse holds at the full plan.** Its 2.95 A is 31% under its 3.85 A hold at 50 °C [LF-RUEF p. 2; inference]. *(The input current is limited by a resettable fuse: full load; the full plan.)*
+- **The adapter, not the fuse, may stop a short.** A 12 V 4 A adapter is likely to limit its own current below F1's 10.00 A trip. F1 then guards against a larger adapter [decided: owner, 2026-12-19]. *(The input current is limited by a resettable fuse: a short behind the fuse.)*
+- **C1A is fitted** (5 A D7). Two UPM1V102MHDs match the LM2678's own input-table entries, which carry about 2.5 A [TI-LM2678 pp. 17, 21].
+- **The peak switch current at 5 A and 15 V** is 0.23 A under the LM2678's minimum current limit [TI-LM2678 p. 6; inference].
+  - TI's nomograph picks a 15 µH inductor at that load, which gives the same ripple [TI-LM2678 pp. 17–18; inference].
+  - From the 12 V adapter the margin is 0.30 A [inference].
+  - At the budget's load the margin is about 2 A [inference].
+- **The power change's figures** took the duty cycle as about 0.49, which understated U1's share of the loss (5 A D9). These figures replace them.
 
 ### The regulator's cooling
 
-By the spike's method: switch resistance 0.225 Ω hot, switching scaled from TI's efficiency figure, and IQ 6 mA [TI-LM2678 p. 6; inference]. Ambient is the case's internal 50 °C, and the limit is the top of the recommended junction range, 125 °C [TI-LM2678 p. 4].
+By the same method. Ambient is the case's internal 50 °C, and the limit is the top of the recommended junction range, 125 °C [TI-LM2678 p. 4].
 
-| Load | U1's dissipation, worst | Junction with the 576802B00000G and compound (30.3 °C/W) | On about 4 in² of 1 oz copper alone (45 °C/W) | Bare (65 °C/W) |
+| Load, from 11.3 V | U1's dissipation | With the 529702B02500G and compound | On about 4 in² of 1 oz copper alone (45 °C/W) | Bare (65 °C/W) |
 |---|---|---|---|---|
-| 3.04 A, the power change's budget | 1.50 W | 96 °C, margin 29 °C | 118 °C, margin 7 °C | 148 °C, fails |
-| 3.5 A, the plan | 1.91 W | 108 °C, margin 17 °C | 136 °C, fails | 174 °C, fails |
+| 3.27 A, the budget | 1.84 W | 72 °C, at 8.7 + 3 = 11.7 °C/W; margin 53 °C | 133 °C, fails | 170 °C, fails |
+| 5 A, the plan | 4.05 W | 92 °C, at 7.5 + 3 = 10.5 °C/W; margin 33 °C | 232 °C, fails | 313 °C, fails |
 
-[TI-LM2678 pp. 4–6; AA-576802 p. 1; inference]
+[TI-LM2678 pp. 4–6; BY-BLC p. 56; inference]
 
-- **At the budget's 3.27 A** (`design-board-periphery`), U1's junction with the heatsink lies between the two rows, 96 °C and 108 °C, inside the 125 °C limit [inference].
-- **U1 stands vertically on its leads, with the heatsink clipped on and compound under the tab.** Its leads are also surrounded by about 4 in² of ground copper, 2 oz if the board allows it [TI-LM2678 pp. 5, 26].
-- The datasheet's 45 °C/W is for a vertical TO-220 with copper around its leads, not for a tab laid on copper [TI-LM2678 p. 5]. The tab is at ground, so the heatsink needs no insulator [TI-LM2678 p. 3].
-- The heatsink's 30.3 °C/W is its own 27.3 °C/W [AA-576802 p. 1], plus RθJC 2 °C/W [TI-LM2678 p. 4], plus an assumed 1 °C/W for the compound [inference].
-- **Heat into the case at 3.04 A** is about 2.9 W: U1 1.50 W, D2 0.55 W, D1 0.58 W, L1 0.11 W and C1 0.07 W [inference]. At the new budget's 3.27 A it is about 3.1 W, interpolating each part between the two loads [inference]. The enclosure change vents it.
+- **The mounting.**
+  - U1 stands vertically on its leads, bolted to the 529702B02500G with an M3 screw and compound under the tab.
+  - Its leads are also surrounded by about 4 in² of ground copper, 2 oz if the board allows it [TI-LM2678 pp. 5, 26].
+
+  *(+5 V supplies 5 A.)*
+- **No insulator.** The tab is at ground [TI-LM2678 p. 3]. The datasheet's 45 °C/W is for a vertical TO-220 with copper around its leads, not for a tab laid on copper [TI-LM2678 p. 5].
+- **The heatsink's resistance is read at U1's dissipation.** Boyd's curve gives a 30 °C rise at 4 W and about 17 °C at 2 W [BY-BLC p. 56; inference]. A heatsink is less effective at low power, so the budget's row uses 8.7 °C/W.
+- **The totals** add RθJC, 2 °C/W [TI-LM2678 p. 4], and an assumed 1 °C/W for the compound [inference].
+- **The tab's rise above the case air** is the heatsink's rise plus the compound's: about 18 °C at the budget's load and about 34 °C at 5 A [inference]. Bring-up steps 17 and 18 measure it.
+- **Copper alone fails even at the budget's load,** at 133 °C. The power change's 118 °C at 3.04 A came from its smaller duty cycle (5 A D9).
+- **From 12 V,** U1 dissipates 1.78 W at the budget and 3.86 W at 5 A, and runs 1–2 °C cooler [inference].
+
+**Heat into the case** [inference]:
+
+| Load | U1 | D1 | D2 | F1, J1 and SW1 | L1 | C1 and C1A | Total |
+|---|---|---|---|---|---|---|---|
+| 3.27 A, the budget | 1.84 W | 0.88 W | 0.67 W | 0.30 W | 0.13 W | 0.04 W | about 3.9 W |
+| 5 A, the plan | 4.05 W | 1.42 W | 0.95 W | 0.78 W | 0.30 W | 0.09 W | about 7.6 W |
+
+The enclosure change vents for the plan's 7.6 W.
 
 ## Reset
 
@@ -400,7 +435,7 @@ Other sockets, such as the flash's stacked machine-pin sockets and the clock can
 | **0.1 µF in all** | | | **40** |
 
 - **Each MAX232EIN** takes at least 1 µF on VCC instead [TI-MAX232E p. 13], plus its four 1 µF pump capacitors.
-- **The regulator** takes C1, C2 and C3 ("The power chain").
+- **The regulator** takes C1, C1A, C2 and C3 ("The power chain").
 
 **The VDP's branch.** The VDP and the video transistor take +5 V through FB1, with 10–50 µF across the VDP's supply [TI-9118 p. 4-1], as on rev 2. The TMS4416s stay on the main rail, so their refresh spikes stay off the VDP's supply (the guide's `vdp/hardware.md`). FB1 drops 1.4 mV at 275 mA ("The voltage budget"). *(The VDP's supply is filtered.)*
 
@@ -410,12 +445,22 @@ A Vishay TLLG4400, 3 mm green, through 1.2 kΩ 1% ¼ W from +5 V to ground. Its 
 
 ### Placement rules for the layout change
 
-- **The power-entry corner.** U1, L1, D2, C1 and C3 sit at the power-entry corner, away from the VDP, its crystal and the composite output (D10).
-- **The loop.** Keep the loop through C1, U1's switch and D2 short, with a broad ground plane [TI-LM2678 pp. 11, 26].
+- **The power-entry corner.** U1 with its heatsink, L1, D2, C1, C1A and C3 sit at the power-entry corner, away from the VDP, its crystal and the composite output (D10).
+- **The loop.** Keep the loop through C1 and C1A, U1's switch and D2 short, with a broad ground plane [TI-LM2678 pp. 11, 26].
 - **The inductor.** If the unshielded Murata 1422311C is fitted, keep it at least as far from the VDP as the regulator [inference].
-- **The heatsink** stands 19.05 mm above U1's own height [AA-576802 p. 1]. Leave room in the enclosure.
-- **D1 and D2** dissipate up to 0.9 W and 0.6 W. Keep their 9.5 mm leads, which their 25 °C/W assumes, and keep them away from the electrolytics [VS-SB5xx p. 2; inference].
-- **The beat.** The 225–280 kHz switching [TI-LM2678 p. 6] isn't locked to the 3.58 MHz colour subcarrier, so its harmonics could beat with it [inference]. Bring-up step 18 checks the picture. *(The regulator doesn't mark the picture.)*
+- **The heatsink: the Boyd 529702B02500G.**
+  - **Size:** it stands 25.40 mm above the board, on a 41.91 × 25.40 mm footprint.
+  - **Pins:** two solder pins on 25.40 mm centres, in 2.67 mm plated holes [BY-BLC p. 56].
+  - **The lead fit.** U1 bolts to it through its Ø3.17 mm hole, 18.29 mm up [BY-BLC p. 56]. U1's formed leads end 21.59 mm from its tab's hole [TI-LM2678 PDF p. 38]. They then reach 3.3 mm below the board's top surface: through a 1.6 mm board, with 1.7 mm to spare [inference].
+  - **For the layout change:**
+    - Confirm the board's thickness.
+    - Check the footprint against the alternate Wakefield-Vette 647-10ABEP's drawing [WV-647 p. 72].
+    - Leave room in the enclosure.
+- **D1 and D2** dissipate up to 1.4 W and 1.05 W at the full plan. Keep both away from the electrolytics [inference].
+  - **D1, the SB540,** keeps its 9.5 mm leads, which its 25 °C/W assumes [VS-SB5xx p. 2].
+  - **D2, the SBM1045VSS,** has the same DO-201AD body and leads as its alternates. Its 38 °C/W is stated without a mounting [PJ-SBM1045 p. 1], so give each lead about 1 in² of copper [ON-80SQ045N p. 2; inference]. Its cathode is the switch node, so keep that copper no larger than that [inference].
+- **The voltage budget is worked at the budget's load** ("The voltage budget"). A change that uses the 5 A plan's spare redoes it, and the copper widths with it.
+- **The beat.** The 225–280 kHz switching [TI-LM2678 p. 6] isn't locked to the 3.58 MHz colour subcarrier, so its harmonics could beat with it [inference]. Bring-up step 19 checks the picture. *(The regulator doesn't mark the picture.)*
 
 ## Bring-up: power and reset
 
@@ -438,7 +483,7 @@ For the `board-bring-up` change to adopt into its procedure. Each step names the
 
    *(Reset is held while +5 V is low: power-up; one clean edge per reset: the image switches are latched once; each reset input gets its level and duration: the UART's polarity; /RESET follows the machine's reset: power-up.)*
 7. **The button, on a scope.** Press and release the reset button. /RESET falls once and rises once, at least 100 ms after the release, however the contacts bounce. *(Manual resets: a bouncing press.)*
-8. **The controller's line.** With the controller removed or held off, pull its reset pin's node to ground for about 10 µs, with a pulse generator through a clip. The machine resets, as at step 7, and the slot's /RESET falls and rises with RESB. *(Manual resets: Ctrl-Alt-Del, on the hardware side. Step 19 repeats it with the controller's firmware.)*
+8. **The controller's line.** With the controller removed or held off, pull its reset pin's node to ground for about 10 µs, with a pulse generator through a clip. The machine resets, as at step 7, and the slot's /RESET falls and rises with RESB. *(Manual resets: Ctrl-Alt-Del, on the hardware side. Step 20 repeats it with the controller's firmware.)*
 9. **A supply dip.** Lower +5 V below 4.50 V, for example by lowering the input until the regulator drops out. Every reset line goes active within 5 µs, and stays active until at least 100 ms after +5 V recovers. Between 4.85 and 5.15 V reset is never asserted. *(Reset is held while +5 V is low: a dip in the supply; a healthy supply never resets.)*
 10. **Slot reset isolation.** Short the slot's /RESET to ground through a clip, then press the button. The CPU's RESB, both VIAs' RESB, the VDP's RESET and the UART's MR still go active and release. *(Reset lines that leave the board are separate.)*
 11. **The VDP's release level.** With +5 V set to 4.75 V, the VDP socket's RESET pin reads 3.5–6 V when reset ends. *(Each reset input gets its level and duration: the VDP's release level.)*
@@ -447,33 +492,39 @@ For the `board-bring-up` change to adopt into its procedure. Each step names the
 
 12. Only after steps 1–11 pass, switch off and fit the TMS9118, the TL16C550A, both TMS4416s and both MAX232EINs.
 
-**Full load, from the 12 V 2 A adapter**
+**Full load, from the 12 V 4 A adapter**
 
-13. **Load.** Load the connectors, then run the board's function test:
+13. **Load.** Switch on from the 12 V 4 A adapter, with a 5.5 × 2.1 mm plug: +5 V comes up and the machine starts. *(A 12 V input on a barrel jack: switching on.)* Load the connectors, then run the board's function test:
     - **The slot:** 300 mA on its +5 V, for example about 16 Ω, 2 W, on a cartridge-edge adapter.
     - **The PS/2 ports:** 375 mA across their +5 V, from a keyboard and a mouse or from resistors.
-14. **The regulator at full load.** +5 V at the regulator's output reads 4.85–5.15 V. *(The regulator's output: full load, at the board's load; a bench load on +5 V can take it to 3.5 A.)*
+14. **The regulator at full load.** Add a bench electronic load on +5 V until the regulator delivers 5 A, measured at its output. +5 V at the regulator's output reads 4.85–5.15 V. Remove the bench load. *(The regulator's output: full load.)*
 15. **The farthest IC.** A scope on the supply pin farthest from the regulator, with a 20 MHz limit, shows a lowest point ≥ 4.75 V. The VDP's VCC pin reads ≥ 4.75 V. Record the board's measured current against the budget's 2.59 A. *(Every IC sees 4.75–5.25 V; the VDP's supply under load.)*
 16. **The connectors.** Each PS/2 port's +5 V pin reads ≥ 4.5 V, and the slot's +5 V contacts read ≥ 4.75 V. *(The PS/2 ports' power: a keyboard and a mouse at full draw; cartridge power: a cartridge at its limit.)*
 17. **The input fuse and the heat.** After an hour at full load in the closed case:
     - The input fuse hasn't tripped.
-    - The regulator's tab is no more than about 43 °C above the air in the case. That is the rise for 1.50 W through the heatsink and compound, 28.3 °C/W [AA-576802 p. 1; inference].
+    - The regulator's tab is no more than about 18 °C above the air in the case. That is the rise for the budget's 1.84 W through the heatsink, about 8.7 °C/W at 2 W, and the compound's 1 °C/W [BY-BLC p. 56; inference]. The board's real load may be lower.
 
     *(The input current is limited: full load.)*
-18. **The picture.** The VDP shows a full-screen solid colour on a composite monitor. No bars, ripples or moving patterns are visible. *(The regulator doesn't mark the picture.)*
-19. **Ctrl-Alt-Del.** Once the keyboard controller's firmware is loaded, press Ctrl, Alt and Delete on the keyboard, with a scope on the controller's reset pin, RESB and the slot's /RESET:
+18. **The 5 A soak.** With the board running, add the bench load until the regulator delivers 5 A. Leave it for an hour in the closed case, then record the case air's temperature and the tab's.
+    - +5 V at the regulator's output stays within 4.85–5.15 V.
+    - The input fuse hasn't tripped.
+    - **The tab's rise:** it should be about 34 °C above the case air. Corrected to 50 °C of case air, the junction is 50 °C plus the tab's rise plus 4.05 W × 2 °C/W [TI-LM2678 p. 4]. It must be at most 125 °C, so the rise must be at most about 67 °C [inference].
+
+    *(+5 V supplies 5 A: an hour at 5 A; the input current is limited by a resettable fuse: the full plan.)*
+19. **The picture.** The VDP shows a full-screen solid colour on a composite monitor. No bars, ripples or moving patterns are visible. *(The regulator doesn't mark the picture.)*
+20. **Ctrl-Alt-Del.** Once the keyboard controller's firmware is loaded, press Ctrl, Alt and Delete on the keyboard, with a scope on the controller's reset pin, RESB and the slot's /RESET:
     - The controller's pin goes low for at least 10 µs, then is released. The node never rises above the level the DS1813's pull-up gives it.
     - RESB and the slot's /RESET fall together, and rise together at least 100 ms later.
     - The controller keeps running. After the BIOS sends a link reset, it reports both devices' status.
 
     *(Ctrl-Alt-Del resets the machine: a warm reset; the pulse's length. /RESET follows the machine's reset: a reset from the keyboard.)* If the firmware isn't ready at bring-up, the `board-bring-up` change schedules this step for when it is.
-20. **The CF card.** Switched on with a card in the adapter, cabled to the IDE header and powered from it, the card answers in True IDE mode at its I/O addresses. A card inserted with the power on answers only after the power is switched off and on. *(The CF card starts in True IDE mode.)*
+21. **The CF card.** Switched on with a card in the adapter, cabled to the IDE header and powered from it, the card answers in True IDE mode at its I/O addresses. A card inserted with the power on answers only after the power is switched off and on. *(The CF card starts in True IDE mode.)*
 
 **Fault tests, with the obsolete parts removed again**
 
-21. **A PS/2 short.** Short a PS/2 port's +5 V to ground. The fuse limits the current. Remove the short, let the fuse cool, and both ports work. *(The PS/2 ports' power: a shorted PS/2 cable.)*
-22. **A slot short.** Short the slot's +5 V to ground. The fuse limits the current. Remove it, let the fuse cool, and the slot works. *(Cartridge power: a shorted cartridge.)*
-23. **An input short.** Short the regulator's input to ground with the switch on, from the adapter. The fuse, or the adapter's own limit if that is lower, limits the current. Remove the short, let the fuse cool, and the board works. *(The input current is limited: a short behind the fuse.)*
+22. **A PS/2 short.** Short a PS/2 port's +5 V to ground. The fuse limits the current. Remove the short, let the fuse cool, and both ports work. *(The PS/2 ports' power: a shorted PS/2 cable.)*
+23. **A slot short.** Short the slot's +5 V to ground. The fuse limits the current. Remove it, let the fuse cool, and the slot works. *(Cartridge power: a shorted cartridge.)*
+24. **An input short.** Short the regulator's input to ground with the switch on, from the adapter. The fuse, or the adapter's own limit if that is lower, limits the current. Remove the short, let the fuse cool, and the board works. *(The input current is limited: a short behind the fuse.)*
 
 ## Traceability
 
@@ -481,30 +532,30 @@ Every requirement in the change's three delta specs, and where it is met.
 
 | Spec | Requirement | Section of this document | Logic-level row or timing path | Bring-up step |
 |---|---|---|---|---|
-| `expansion-slot` | Cartridge power | The power chain (F3); the voltage budget | — | steps 16, 22 |
-| `expansion-slot` | /RESET follows the machine's reset | Reset: the tree and the supervisor | L31 | steps 6, 8, 19 |
-| `keyboard-controller` | Ctrl-Alt-Del resets the machine | Reset: manual reset (the hardware side; the firmware is the keyboard-controller firmware's) | L27 | steps 8, 19 |
-| `power-and-reset` | A 12 V input on a barrel jack, with a power switch | The power chain (J1, SW1) | — | steps 4, 5 |
+| `expansion-slot` | Cartridge power | The power chain (F3); the voltage budget | — | steps 16, 23 |
+| `expansion-slot` | /RESET follows the machine's reset | Reset: the tree and the supervisor | L31 | steps 6, 8, 20 |
+| `keyboard-controller` | Ctrl-Alt-Del resets the machine | Reset: manual reset (the hardware side; the firmware is the keyboard-controller firmware's) | L27 | steps 8, 20 |
+| `power-and-reset` | A 12 V input on a barrel jack, with a power switch | The power chain (J1, SW1, the adapter) | — | steps 4, 5, 13 |
 | `power-and-reset` | A reversed input does no damage | The power chain (D1) | — | step 3 |
-| `power-and-reset` | The input current is limited by a resettable fuse | The power chain (F1); the input side | — | steps 17, 23 |
-| `power-and-reset` | The regulator's output is 4.85–5.15 V | The power chain (U1) | — | steps 5, 14 |
+| `power-and-reset` | The input current is limited by a resettable fuse | The power chain (F1); the input side | — | steps 17, 18, 24 |
+| `power-and-reset` | The regulator's output is 4.85–5.15 V | The power chain (U1) | — | steps 5, 14, 18 |
 | `power-and-reset` | Every IC sees 4.75–5.25 V | The voltage budget | — | step 15 |
-| `power-and-reset` | +5 V supplies 3.5 A | The current budget; the regulator's cooling | — | steps 14, 15, 17 |
-| `power-and-reset` | The PS/2 ports' power is fused | The power chain (F2); the voltage budget | — | steps 16, 21 |
+| `power-and-reset` | +5 V supplies 5 A | The current budget; the input side; the regulator's cooling | — | steps 14, 15, 17, 18 |
+| `power-and-reset` | The PS/2 ports' power is fused | The power chain (F2); the voltage budget | — | steps 16, 22 |
 | `power-and-reset` | Reset is held while +5 V is low | Reset: the supervisor | L26 | steps 6, 9 |
 | `power-and-reset` | Manual resets | Reset: manual reset | L27 | steps 7, 8 |
 | `power-and-reset` | One clean edge per reset | Reset: the tree | L26, L28–L30 | step 6 |
 | `power-and-reset` | Each reset input gets its level and duration | Reset: the tree | L26–L31 | steps 6, 11 |
 | `power-and-reset` | Reset lines that leave the board are separate | Reset: the tree | L31 | step 10 |
 | `power-and-reset` | The CPU's BE and ABORTB are held inactive | Reset: static straps | L32 | step 5 |
-| `power-and-reset` | The CF card starts in True IDE mode | Reset: static straps | — | step 20 |
+| `power-and-reset` | The CF card starts in True IDE mode | Reset: static straps | — | step 21 |
 | `power-and-reset` | The CF lines pass through series resistors | Connector protection: the CF lines' resistors | the CF paths in `checks/timing.py` (`cf_series`, `cf_cable_pf`) | — |
 | `power-and-reset` | The RS-232 driver is rated for IEC 61000-4-2 ESD | Connector protection: the RS-232 driver | — | — |
 | `power-and-reset` | Connector shells are grounded at the connector | Connector protection: connector shells | — | step 1 |
 | `power-and-reset` | Parts that can't be replaced are socketed | Sockets | — | steps 2, 12 |
 | `power-and-reset` | Every IC is decoupled | Decoupling | — | step 1 |
 | `power-and-reset` | The VDP's supply is filtered | Decoupling: the VDP's branch; the voltage budget | — | step 15 |
-| `power-and-reset` | The regulator doesn't mark the picture | Placement rules | — | step 18 |
+| `power-and-reset` | The regulator doesn't mark the picture | Placement rules | — | step 19 |
 | `power-and-reset` | A power indicator | The power LED | — | steps 4, 5 |
 
-Every requirement is mapped. Two have no bring-up step, because they are checked on paper: the CF resistors by the timing script, and the ESD rating by the MAX232EIN's datasheet. "+5 V supplies 3.5 A" is met on paper by the budget, and steps 14, 15 and 17 measure the board against it.
+Every requirement is mapped. Two have no bring-up step, because they are checked on paper: the CF resistors by the timing script, and the ESD rating by the MAX232EIN's datasheet. "+5 V supplies 5 A" is met on paper by the budget and the cooling, and steps 14, 15, 17 and 18 measure the board against it. `plan-5a-supply` added step 18 and renumbered the steps after it.

@@ -166,7 +166,7 @@ Meets, in `parallel-port`: every requirement, named below.
 
 ## The current budget's new rows
 
-Meets, in `audio`: "The amplifier's draw is budgeted". In `power-and-reset`: "+5 V supplies 3.5 A". These rows replace the power change's two allowances in [power-and-reset.md](power-and-reset.md)'s budget, by its method: each part's maximum at 5.25 V.
+Meets, in `audio`: "The amplifier's draw is budgeted". In `power-and-reset`: "+5 V supplies 5 A", the plan as `plan-5a-supply` set it. These rows replace the power change's two allowances in [power-and-reset.md](power-and-reset.md)'s budget, by its method: each part's maximum at 5.25 V.
 
 | Row | Condition | mA | Source |
 |---|---|---|---|
@@ -197,11 +197,11 @@ Meets, in `audio`: "The amplifier's draw is budgeted". In `power-and-reset`: "+5
 
 **The new total:**
 - **The board** is 2,364.8 − 115.0 + 341.0 = **2,590.8 mA, about 2.59 A**.
-- **With the keyboard, the mouse and a cartridge** it is 3,039.8 − 115.0 + 341.0 = **3,265.8 mA, about 3.27 A, against the 3.5 A plan**. That leaves 234 mA to spare. *(power-and-reset: +5 V supplies 3.5 A; audio: the amplifier's draw is budgeted.)*
+- **With the keyboard, the mouse and a cartridge** it is 3,039.8 − 115.0 + 341.0 = **3,265.8 mA, about 3.27 A, against the 5 A plan** [decided: owner, 2026-12-19]. That leaves 1,734 mA to spare. *(power-and-reset: +5 V supplies 5 A; audio: the amplifier's draw is budgeted.)*
 - **The last three rows** came from task 4.3 and 4.5's sections. Each row is rounded to 0.1 mA here; the totals are from the unrounded figures.
 
 **Uncertainties:**
-- **The power change's two uncertainties,** +225 mA of ACT ΔICC and +59 mA of SRAM current, would bring the total to about **3.55 A, 50 mA over the plan**, if every bound held at once [inference]. That case already needs every GAL to draw its 15 MHz figure with its outputs open: 1,095 mA between the eight. The bring-up's measured current (power bring-up step 15) settles it. A 16 Ω speaker would halve the LM386's 248 mA if the margin is needed.
+- **The power change's two uncertainties,** +225 mA of ACT ΔICC and +59 mA of SRAM current, would bring the total to about **3.55 A, which still leaves about 1.45 A of the plan**, if every bound held at once [inference]. That case already needs every GAL to draw its 15 MHz figure with its outputs open: 1,095 mA between the eight. The bring-up's measured current (power bring-up step 15) settles it. A 16 Ω speaker would halve the LM386's 248 mA. That remains an option, but the 5 A plan no longer needs it.
 - **The LM386's row is a peak.** A square wave sources it for half of each cycle, so the average is about half [inference].
 - **The CF adapter's LED** is taken at 10 mA, a guess.
 
@@ -645,7 +645,7 @@ P35. **The strobes at the adapter.** A scope at the adapter's header pins 25 and
 
 P36. **-RESET shorted.** Clip IDE pin 1 to ground at the adapter, then press the reset button. The CPU's RESB, both VIAs' RESB, the VDP's RESET and the UART's MR still go active and release. *(power-and-reset: reset lines that leave the board are separate, a damaged IDE cable shorts -RESET.)*
 
-P37. **A card inserted with the power on** answers in True IDE mode only after the power is switched off and on (power bring-up step 20). *(power-and-reset: the CF card starts in True IDE mode, a card inserted while running.)*
+P37. **A card inserted with the power on** answers in True IDE mode only after the power is switched off and on (power bring-up step 21). *(power-and-reset: the CF card starts in True IDE mode, a card inserted while running.)*
 
 ## Where each requirement is met
 
