@@ -29,6 +29,13 @@ minipro -p ATF16V8C -w file.jed           # a 16V8
 minipro -p SST39SF040 -w image.bin        # the flash
 ```
 
+**Building the GALs** with the pinned galette (`logic/README.md`):
+
+```sh
+logic/build.sh            # build every logic/*.pld into its .jed
+logic/build.sh --check    # fail, naming the GAL, if a committed .jed is stale
+```
+
 ## Pinned toolchain
 
 Each version below is the one installed and checked on 2026-12-18. The "prints" column is the exact output of the version command [measured: owner's Mac, 2026-12-18].

@@ -56,11 +56,11 @@ The script decides by evaluating every path again with both clock figures double
 
 ## Results (2026-12-18)
 
-These come from the figures file as `harden-clock-and-bus-timing` left it. Rerun the commands after any change to the figures.
+These come from the figures file as `write-gal-equations` leaves it. Rerun the commands after any change to the figures.
 
 **The standard board, 32 MHz.**
 - **The command:** `uv run checks/timing.py`
-- **The result:** 74 paths: 0 failing, 0 unverified, 72 pending, and 16 of them fixed in time.
+- **The result:** 82 paths: 0 failing, 0 unverified, 80 pending, and 15 of them fixed in time.
 - **Four pending paths have negative margins:**
 
   | Path | Margin | What rescues it |
@@ -72,7 +72,7 @@ These come from the figures file as `harden-clock-and-bus-timing` left it. Rerun
 
 **With P3's 100 Ω fitted on D0–D7.**
 - **The command:** `uv run checks/timing.py --set d0_series=1.7`
-- **The cost:** 1.7 ns on each of the 16 setup and access paths between the CPU and its '245.
+- **The cost:** 1.7 ns on each of the 24 setup and access paths between the CPU and its '245.
 - **At 32 MHz:**
   - "SRAM read: address to data at the CPU" fails at −0.5 ns.
   - "SRAM write: data setup before WE rises" falls to −2.7 ns.
@@ -85,7 +85,7 @@ These come from the figures file as `harden-clock-and-bus-timing` left it. Rerun
 | 0 Ω, as built | 31.50 MHz | SRAM write: data setup before WE rises |
 | 100 Ω | 30.67 MHz | the same |
 
-So the stocked 30 MHz can covers both cases: `uv run checks/timing.py --osc 30 --set d0_series=1.7` reports 0 failing, 0 unverified and 72 pending.
+So the stocked 30 MHz can covers both cases: `uv run checks/timing.py --osc 30 --set d0_series=1.7` reports 0 failing, 0 unverified and 80 pending.
 
 **What no can fixes.** Three negative margins are fixed in time:
 - the CPU '245 off before the bank byte
@@ -93,5 +93,33 @@ So the stocked 30 MHz can covers both cases: `uv run checks/timing.py --osc 30 -
 - the VIA write-data hold
 
 They stay pending at every frequency. Their rescues are P3 and P4, and `board-bring-up` measures them.
+
+**What `write-gal-equations` changed.** The I/O paths now follow the final GAL equations (its design D10). The memory GAL's /OE terms carry PHI2, and the flash's also /L, so every hand-off on the system data bus has a gap [decided: owner, 2026-12-18; design D11]. The CF read's data are counted from -IORD's fall [decided: owner, 2026-12-18].
+
+| Path | Before | After | Why |
+|---|---|---|---|
+| SRAM read: OE to data at the CPU | 18.7 ns | 3.5 ns | /OE waits for PHI2's rise (D11) |
+| Flash write: WE pulse width | 79.0 ns | 38.8 ns | /WE starts at T1's Q2 rise (D6) |
+| VDP write: data hold after ~CSW rises | 22.0 ns | 12.0 ns | a second GAL level, and `gal_tcf` |
+| RTC index held after AS falls | 42.0 ns | 32.0 ns | the same |
+| Slot I/O write: data hold after /IOSEL rises | 3.0 ns | 0.5 ns | `gal_tcf` on the write end; still positive, so /IOSEL keeps one latch (D10) |
+| CF address and -CE set up before the strobe | 51.2 ns | 34.5 ns | the selects pass the I/O select GAL and the buffer (D7) |
+| I/O latch: device code and A0–A3 set up before IOLE closes it | 2.6 ns | 24.0 ns | no bank in the code, and IOLE a level after /HOLD (D6) |
+| CF read: data at the CPU | 4.0 ns | 148.0 ns | counted from -IORD's fall; the old count would be −3.5 ns with the read end through L |
+
+New paths, each at 32 MHz:
+
+| Path | Margin |
+|---|---|
+| Interrupt status read: data at the CPU | 204.5 ns |
+| I/O buffer off before the next cycle drives the system bus | 34.0 ns |
+| Memory off before the next cycle drives the system bus | 20.0 ns |
+| CPU '245 off after a write before the next cycle drives the system bus | 47.5 ns |
+| Flash read: OE to data at the CPU | 123.5 ns |
+| CF IORDY low before its first sample | 316.0 ns |
+| CF IORDY released: read data at the CPU | 32.0 ns |
+| CF IORDY risen through its pull-up within a cycle | 103.6 ns |
+
+The VIAs give no maximum time to stop driving D0–D7 after PHI2 falls [WDC-VIA p. 43], so no hand-off path covers them.
 
 **Adding a path.** Add a `[[path]]` table to the figures file. Any new figure needs its source tag, and the run should show the new path's margin.

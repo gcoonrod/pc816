@@ -1,0 +1,13 @@
+GAL22V10
+HAZARD
+
+A    B    C    NC   NC   NC   NC   NC   NC   NC   NC   GND
+NC   Y    Z    NC   NC   NC   NC   NC   NC   NC   NC   VCC
+
+; Fixture for the hazard check (task 2.4): Y has a static-1 hazard when A changes with B = C = 1; Z, with the
+; consensus term B * C, doesn't.
+Y = A * B + /A * C
+Z = A * B + /A * C + B * C
+
+DESCRIPTION
+A classic static-1 hazard and its cure.

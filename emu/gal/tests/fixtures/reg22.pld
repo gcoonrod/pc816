@@ -1,0 +1,17 @@
+GAL22V10
+REG22
+
+CLK  A    B    C    D    NC   NC   NC   NC   NC   NC   GND
+NC   Q0   Q1   QN   QE   NC   NC   NC   NC   NC   NC   VCC
+
+; Fixture for the 22V10 evaluator (task 2.2): registers, AR and SP.
+Q0.R  = /Q0
+Q1.R  = Q1 * /Q0 + /Q1 * Q0
+/QN.R = A
+QE.R  = A
+QE.E  = D
+AR    = B
+SP    = C
+
+DESCRIPTION
+A 2-bit counter, an active-low register, a register with a product-term output enable, AR and SP.

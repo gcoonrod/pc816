@@ -28,3 +28,8 @@ _autosave-*
 /.venv/
 __pycache__/
 .pytest_cache/
+
+# galette's listings, rebuilt by logic/build.sh: only the .jed files are committed (write-gal-equations design D9)
+/logic/*.fus
+/logic/*.pin
+/logic/*.chp

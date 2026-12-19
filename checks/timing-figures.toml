@@ -41,12 +41,19 @@
 #   GAL's outputs. Paths on the '245's enable against PHI2 share a package and use `ff_skew`.
 # - The slot's and the probe header's PHI2 come from Q1 through the clock and RDY buffer.
 #
-# Strobes (arch D3):
+# Strobes (arch D3, as the wait-state GAL makes them: write-gal-equations design D6 and D7):
 # - UART, RTC and VDP strobes start at the PHI2 fall that starts W1. The CF's starts at W1's PHI2
-#   rise. Flash writes and the slot's /IOSEL start at T1's PHI2 rise.
-# - A write strobe ends at the final PHI2 rise; a read strobe ends at the final PHI2 fall.
-# - Each GAL edge is late by up to gal_tpd and early by gal_tpd_min. The CF's -IORD and -IOWR then
-#   pass through the clock and RDY buffer, for their levels (harden D7).
+#   rise, and the slot's /IOSEL at T1's. The flash write starts at T1's Q2 rise [decided: owner,
+#   2026-12-18].
+# - A write strobe ends at the final PHI2 rise, through RDY's register and its feedback: wr_end.
+#   A read strobe ends after the final PHI2 fall, when L rises and releases its holding term: two
+#   GAL levels, rd_end.
+# - Each GAL edge is late by up to gal_tpd and early by gal_tpd_min; an edge made by a register's
+#   change adds gal_tcf, late. The RTC's and the VDP's strobes, and every I/O-bus chip select, pass
+#   through the I/O select GAL too. The CF's -CS0, -CS1, -IORD and -IOWR then pass through the clock
+#   and RDY buffer, for their levels (harden D7; design D7).
+# - The I/O latch closes on IOLE, one GAL level after /HOLD falls, and opens at the Q2 rise after
+#   /HOLD rises (design D6). The slot's address latches still close on /HOLD.
 #
 # Figures are taken as worst case: a maximum delay where lateness hurts, a minimum where earliness hurts.
 
@@ -72,6 +79,7 @@ waits_vdp       = { value = 3, source = "[decided: design]", note = "strobe from
 waits_cf        = { value = 4, source = "[decided: design]", note = "strobe from W1's rise, then >= 290 ns [CF-20 p. 41]" }
 waits_slot_rom  = { value = 1, source = "[decided: design]" }
 waits_slot_io   = { value = 2, source = "[decided: design]" }
+waits_int       = { value = 2, source = "[decided: design]", note = "the interrupt status register, as the UART (write-gal-equations design D4)" }
 
 # --- The CPU, 5 V column ---
 cpu_t_ads   = { value = 30, source = "[WDC-816 p. 27; WDC-816 p. 28]", note = "A0-A15, VDA, VPA and RWB valid after PHI2 falls, max; Figure 4-1 draws RWB, MLB and VPB on the address's line" }
@@ -94,6 +102,8 @@ gal_tpd_min = { value = 3, source = "[MC-22V10 p. 5]", note = "ATF22V10C-7 input
 gal_tco     = { value = 5.5, source = "[MC-22V10 p. 5]", note = "clock to output, max, DIP package" }
 gal_tco_min = { value = 2, source = "[MC-22V10 p. 5]", note = "clock to output, min" }
 gal_ts      = { value = 3.5, source = "[MC-22V10 p. 5]", note = "input setup before the clock, min" }
+gal_tcf     = { value = 2.5, source = "[MC-22V10 p. 5]", note = "clock to feedback, max: a register's new state reaching the array, so an output made from it moves gal_tcf + gal_tpd after the clock. No minimum is given; the early edges take 0." }
+gal_tea     = { value = 7.5, source = "[MC-22V10 p. 5]", note = "input to output enable, max: the interrupt GAL's D0-D7" }
 gal_vih     = { value = 2.0, source = "[MC-22V10 p. 4]", note = "input high threshold" }
 gal16_tpd     = { value = 7.5, source = "[MC-16V8C p. 5]", note = "ATF16V8C-7, the clock-term and VIA GALs: input to output, max" }
 gal16_tpd_min = { value = 3, source = "[MC-16V8C p. 5]", note = "ATF16V8C-7: input to output, min" }
@@ -136,10 +146,15 @@ sram_t_dw   = { value = 25, source = "[AM-SRAM p. 4]", note = "data setup before
 sram_t_dh   = { value = 0, source = "[AM-SRAM p. 4]", note = "data hold after WE rises, min" }
 sram_t_as   = { value = 0, source = "[AM-SRAM p. 4]", note = "address setup before WE falls, min" }
 sram_t_wr   = { value = 0, source = "[AM-SRAM p. 4]", note = "address hold after WE rises, min" }
+sram_t_olz  = { value = 5, source = "[AM-SRAM p. 4]", note = "OE to output in low-Z, min" }
+sram_t_ohz  = { value = 20, source = "[AM-SRAM p. 4]", note = "OE high to output in high-Z, max" }
 flash_t_acc = { value = 70, source = "[MC-FLASH p. 13]", note = "SST39SF040-70 address access, max" }
 flash_t_wp  = { value = 40, source = "[MC-FLASH p. 13]", note = "WE pulse, min" }
 flash_t_ds  = { value = 40, source = "[MC-FLASH p. 13]", note = "data setup before WE rises, min" }
 flash_t_dh  = { value = 0, source = "[MC-FLASH p. 13]", note = "data hold after WE rises, min" }
+flash_t_olz = { value = 0, source = "[MC-FLASH p. 13]", note = "OE low to active output, min" }
+flash_t_oe  = { value = 35, source = "[MC-FLASH p. 13]", note = "OE access, max; the -55 grade's is the same" }
+flash_t_ohz = { value = 25, source = "[MC-FLASH p. 13]", note = "OE high to high-Z output, max, -70 grade" }
 via_t_acs   = { value = 10, source = "[WDC-VIA p. 43]", note = "W65C22S CS, RS and RWB setup before PHI2 rises, min (tACR, tACW)" }
 via_t_cah   = { value = 10, source = "[WDC-VIA p. 43; WDC-VIA p. 46]", note = "CS, RS and RWB hold after PHI2 falls, min (tCAR, tCAW); the table says the rising edge, Figure 4-1 shows the fall" }
 via_t_cdr   = { value = 20, source = "[WDC-VIA p. 43]", note = "read data valid after PHI2 rises, max, 5 V column" }
@@ -179,12 +194,16 @@ cf_t3      = { value = 60, source = "[CF-20 p. 41]", note = "write data setup be
 cf_t4      = { value = 30, source = "[CF-20 p. 41]", note = "write data hold, min" }
 cf_t5      = { value = 50, source = "[CF-20 p. 41]", note = "read data valid before -IORD rises, min" }
 cf_t9      = { value = 20, source = "[CF-20 p. 41]", note = "address hold after the strobe, min" }
+cf_t_a     = { value = 35, source = "[CF-20 p. 41]", note = "IORDY setup: the card pulls IORDY low within this after the strobe falls, if it extends the access" }
+cf_t_rd    = { value = 0, source = "[CF-20 p. 41]", note = "read data valid before IORDY rises, min, if IORDY was low after tA" }
 
 # --- RDY and /WAIT ---
 rdy_series_ohms  = { value = 470, source = "[decided: design]", note = "between the clock and RDY buffer and the CPU (arch task 3.5)" }
 rdy_trace_pf     = { value = 10, source = "[decided: design]", note = "layout budget for RDY's trace and probe stub" }
 wait_pullup_ohms = { value = 1000, source = "[decided: design]", note = "the slot's /WAIT pull-up" }
 wait_load_pf     = { value = 30, source = "[decided: design]", note = "layout budget for /WAIT: slot trace, socket and a cartridge" }
+iordy_pullup_ohms = { value = 1000, source = "[decided: design]", note = "the CF's IORDY pull-up, as /WAIT's (write-gal-equations design D7)" }
+iordy_load_pf    = { value = 30, source = "[decided: design]", note = "layout budget for IORDY: the card, its socket, the trace and the wait-state GAL's input, as for /WAIT" }
 vcc_min          = { value = 4.75, source = "[decided: design]", note = "the supply's low limit, 5 V - 5%, as the W65C22S's figures require [WDC-VIA p. 43]" }
 
 # --- The slot's promises to cartridges (the expansion-slot spec) ---
@@ -208,12 +227,20 @@ le_fall_early = "act74_tplh + ac244_tpd - act74_tphl_min + pkg_skew"     # ...an
 le_open_late = "osc_period + act74_tplh - act74_tphl_min - ac244_tpd_min + pkg_skew"   # LE opens at most this long after the CPU's PHI2 falls
 le_open_early = "osc_period + act74_tplh_min - act74_tphl - ac244_tpd - pkg_skew"      # ...and at least this long after it
 cpu245_read_on = "rise + osc_period + ff_skew + act245_ten"  # on reads the CPU '245 drives the CPU's side by this time (harden D1)
-dec_in_q = "max(bank_q, cpu_t_ads + 2 * gal_tpd)"                      # the memory GAL's inputs, /VIA_REGION from the 16V8 included
+dec_in_q = "max(bank_q, cpu_t_ads + gal_tpd)"                          # the memory GAL's inputs: the bank, and R1 and R0 from the address GAL
+q2_rise_late = "osc_period + act74_tplh - act74_tplh_min - ac244_tpd_min + pkg_skew"   # Q2 at the GALs rises at most this long after the CPU's PHI2 rises
+q2_rise_early = "osc_period + act74_tplh_min - act74_tplh - ac244_tpd - pkg_skew"     # ...and at least this long after it
 io_addr_q = "cpu_t_ads + act573_tpd"                       # I/O-bus A0-A3 valid, through the transparent I/O latch
-io_sel_q = "bank_q + gal_tpd + act573_tpd"                 # I/O-bus chip selects valid
-io_hold_end = "rise + gal_tco_min + act573_tpd_min"        # the I/O latch's outputs change no sooner, after the final fall
+io_dc_q = "cpu_t_ads + gal_tpd + act573_tpd"               # the latched device code valid: the address GAL, then the transparent I/O latch
+io_sel_q = "max(io_dc_q, rise + gal_tco) + gal_tpd"        # I/O-bus chip selects valid: the latched code and /HOLD, through the I/O select GAL
+io_sel_end = "rise + gal_tco_min + gal_tpd_min"            # the chip selects end no sooner, after the final fall: /HOLD rises at the next rise
+io_hold_end = "rise + q2_rise_early + gal_tpd_min + act573_tpd_min"   # the I/O latch's outputs change no sooner, after the final fall: IOLE opens at the next Q2 rise
+slot_hold_end = "rise + gal_tco_min + act573_tpd_min"      # the slot's address latches open no sooner, after the final fall: their LE is /HOLD
+wr_end = "gal_tcf + gal_tpd"                               # a write strobe ends at most this long after the final rise
+rd_end = "2 * gal_tpd"                                     # a read strobe ends at most this long after the final fall: L, then the strobe
+bus_next_on = "rise + min(gal_tpd_min + min(sram_t_olz, flash_t_olz), act245_ten_min - ff_skew, gal_tco_min + gal_tpd_min + act245_ten_min)"   # the next cycle's first driver of the system data bus starts no sooner, after a final fall: a memory through the memory GAL's PHI2 (design D11), the CPU '245 on a write from FF_D, or the I/O or slot data buffer from a register
 wdata_sys = "rise + cpu_t_mds + d0_series + act245_tpd"    # write data valid on the system bus
-iobuf_on = "phi2_period + gal_tpd + act245_ten"            # the I/O '245 on, from W1
+iobuf_on = "io_sel_q + act245_ten"                        # the I/O data buffer on, from T1's rise, through the I/O select GAL
 wdata_io = "max(wdata_sys + act245_tpd, iobuf_on)"         # write data valid on the I/O bus
 wdata_end = "rise - ff_skew + act245_tdis_min"             # write data driven until this long after the final rise
 wdata_held = "min(cpu_t_dhw + act245_tpd_min, max(act245_tdis_min - ff_skew, bus_float_hold))"  # write data on the system bus held after the final fall (N2)
@@ -353,8 +380,9 @@ need = "(1 + waits_sram) * phi2_period - cpu_t_dsr"
 [[path]]
 name = "SRAM read: OE to data at the CPU"
 kind = "at_most"
-have = "dec_in_q + gal_tpd + sram_t_oe + act245_tpd + d0_series"
+have = "max(dec_in_q, rise) + gal_tpd + sram_t_oe + act245_tpd + d0_series"
 need = "(1 + waits_sram) * phi2_period - cpu_t_dsr"
+note = "/OE carries PHI2, so it falls no sooner than PHI2 rises (design D11)"
 
 [[path]]
 name = "SRAM write: address setup before WE falls"
@@ -403,6 +431,13 @@ note = "LE opens one oscillator period after PHI2 falls, so the CPU's held write
 
 # ---------------------------------------------------------------- flash, 1 wait state
 [[path]]
+name = "Flash read: OE to data at the CPU"
+kind = "at_most"
+have = "max(dec_in_q, rise) + gal_tpd + flash_t_oe + act245_tpd + d0_series"
+need = "(1 + waits_flash) * phi2_period - cpu_t_dsr"
+note = "/OE falls at T1's PHI2 rise and stays low through the wait on L (design D11)"
+
+[[path]]
 name = "Flash read"
 kind = "at_most"
 have = "dec_in_q + 2 * gal_tpd + flash_t_acc + act245_tpd + d0_series"
@@ -412,8 +447,9 @@ note = "decode, then the A16-A18 mux"
 [[path]]
 name = "Flash write: WE pulse width"
 kind = "at_least"
-have = "waits_flash * phi2_period - (gal_tpd - gal_tpd_min)"
+have = "waits_flash * phi2_period + gal_tpd_min - (q2_rise_late + gal_tpd)"
 need = "flash_t_wp"
+note = "/WE starts at T1's Q2 rise, after /HOLD has settled (design D6), and ends at the final rise"
 
 [[path]]
 name = "Flash write: data setup before WE rises"
@@ -424,7 +460,7 @@ need = "flash_t_ds"
 [[path]]
 name = "Flash write: data hold after WE rises"
 kind = "at_least"
-have = "wdata_end - gal_tpd"
+have = "wdata_end - wr_end"
 need = "flash_t_dh"
 
 # ---------------------------------------------------------------- the VIAs, 0 wait states
@@ -433,7 +469,7 @@ name = "VIA select set up before PHI2 rises"
 kind = "at_most"
 have = "cpu_t_ads + gal_tpd + act245_tpd + via_t_acs"
 need = "rise"
-note = "CS2B from A8-A15 and VDA in the I/O GAL, CS1 from A4-A7 in the 16V8: no bank (arch D12). Then the VIA select buffer, an SN74ACT245N (harden D7)."
+note = "CS2B from A8-A15 and VDA in the address GAL, CS1 from A4-A7 in the 16V8: no bank (arch D12). Then the VIA select buffer, an SN74ACT245N (harden D7)."
 
 [[path]]
 name = "VIA register select and RWB set up through the 16V8"
@@ -479,10 +515,11 @@ note = "both selects come from A4-A15 and VDA through one GAL level each, with n
 
 # ---------------------------------------------------------------- the I/O-bus address latch
 [[path]]
-name = "I/O latch: selects set up before /HOLD closes it"
+name = "I/O latch: device code and A0-A3 set up before IOLE closes it"
 kind = "at_least"
-have = "rise + gal_tco_min - (bank_q + gal_tpd)"
+have = "rise + gal_tco_min + gal_tpd_min - (cpu_t_ads + gal_tpd)"
 need = "act573_tsu"
+note = "IOLE falls one GAL level after /HOLD falls at T1's rise (design D6); the device code comes from the address GAL, with no bank"
 
 # ---------------------------------------------------------------- the UART, 2 wait states, strobe from W1
 [[path]]
@@ -512,113 +549,148 @@ need = "uart_t_ds"
 [[path]]
 name = "UART write: data hold after /IOWR rises"
 kind = "at_least"
-have = "wdata_end - gal_tpd"
+have = "wdata_end - wr_end"
 need = "uart_t_dh"
 
 [[path]]
 name = "UART write: address and select hold after /IOWR rises"
 kind = "at_least"
-have = "rise + io_hold_end - gal_tpd"
+have = "rise + min(io_sel_end, io_hold_end) - wr_end"
 need = "uart_t_ah"
+note = "the select ends when /HOLD rises, through the I/O select GAL; A0-A2 hold a quarter longer (design D7)"
 
 [[path]]
 name = "UART read: address and select hold after /IORD rises"
 kind = "at_least"
-have = "io_hold_end - gal_tpd"
+have = "min(io_sel_end, io_hold_end) - rd_end"
 need = "uart_t_ah"
 
 # ---------------------------------------------------------------- the RTC, 2 wait states, strobe from W1
 [[path]]
 name = "RTC strobe width, write"
 kind = "at_least"
-have = "rise + waits_rtc * phi2_period + gal_tpd_min - (w1 + gal_tpd)"
+have = "rise + waits_rtc * phi2_period + 2 * gal_tpd_min - (w1 + 2 * gal_tpd)"
 need = "rtc_t_pwel"
+note = "the wait-state GAL's /IOWR, then the I/O select GAL"
 
 [[path]]
 name = "RTC select set up before the strobe"
 kind = "at_least"
-have = "w1 + gal_tpd_min - io_sel_q"
+have = "w1 + 2 * gal_tpd_min - io_sel_q"
 need = "rtc_t_cs"
+note = "/RTC_CS and the strobes all come from the I/O select GAL"
 
 [[path]]
 name = "RTC read: data at the CPU"
 kind = "at_most"
-have = "max(w1 + gal_tpd + rtc_t_ddr, iobuf_on) + 2 * act245_tpd + d0_series"
+have = "max(w1 + 2 * gal_tpd + rtc_t_ddr, iobuf_on) + 2 * act245_tpd + d0_series"
 need = "(1 + waits_rtc) * phi2_period - cpu_t_dsr"
 
 [[path]]
 name = "RTC write: data setup before /IOWR rises"
 kind = "at_least"
-have = "rise + waits_rtc * phi2_period + gal_tpd_min - wdata_io"
+have = "rise + waits_rtc * phi2_period + 2 * gal_tpd_min - wdata_io"
 need = "rtc_t_dsw"
 
 [[path]]
 name = "RTC write: data hold after /IOWR rises"
 kind = "at_least"
-have = "wdata_end - gal_tpd"
+have = "wdata_end - (wr_end + gal_tpd)"
 need = "rtc_t_dhw"
 
 [[path]]
 name = "RTC index set up before AS falls"
 kind = "at_least"
-have = "rise + waits_rtc * phi2_period + gal_tpd_min - wdata_io"
+have = "rise + waits_rtc * phi2_period + 2 * gal_tpd_min - wdata_io"
 need = "rtc_t_asl"
 
 [[path]]
 name = "RTC index held after AS falls"
 kind = "at_least"
-have = "wdata_end - gal_tpd"
+have = "wdata_end - (wr_end + gal_tpd)"
 need = "rtc_t_ahl"
 
 [[path]]
 name = "RTC AS width"
 kind = "at_least"
-have = "rise + waits_rtc * phi2_period + gal_tpd_min - (w1 + gal_tpd)"
+have = "rise + waits_rtc * phi2_period + 2 * gal_tpd_min - (w1 + 2 * gal_tpd)"
 need = "rtc_t_pwash"
 
 # ---------------------------------------------------------------- the VDP, 3 wait states, strobe from W1
 [[path]]
 name = "VDP ~CSW width"
 kind = "at_least"
-have = "rise + waits_vdp * phi2_period + gal_tpd_min - (w1 + gal_tpd)"
+have = "rise + waits_vdp * phi2_period + 2 * gal_tpd_min - (w1 + 2 * gal_tpd)"
 need = "vdp_t_csw"
+note = "the wait-state GAL's /IOWR, then the I/O select GAL"
 
 [[path]]
 name = "VDP MODE set up before ~CSW falls"
 kind = "at_least"
-have = "w1 + gal_tpd_min - io_addr_q"
+have = "w1 + 2 * gal_tpd_min - io_addr_q"
 need = "vdp_t_su_mode"
 
 [[path]]
 name = "VDP write: data setup before ~CSW rises"
 kind = "at_least"
-have = "rise + waits_vdp * phi2_period + gal_tpd_min - wdata_io"
+have = "rise + waits_vdp * phi2_period + 2 * gal_tpd_min - wdata_io"
 need = "vdp_t_su_data"
 
 [[path]]
 name = "VDP write: data hold after ~CSW rises"
 kind = "at_least"
-have = "wdata_end - gal_tpd"
+have = "wdata_end - (wr_end + gal_tpd)"
 need = "vdp_t_h_data"
 
 [[path]]
 name = "VDP read: data at the CPU"
 kind = "at_most"
-have = "max(w1 + gal_tpd + vdp_t_acc, iobuf_on) + 2 * act245_tpd + d0_series"
+have = "max(w1 + 2 * gal_tpd + vdp_t_acc, iobuf_on) + 2 * act245_tpd + d0_series"
 need = "(1 + waits_vdp) * phi2_period - cpu_t_dsr"
+
+# ---------------------------------------------------------------- the interrupt status register, 2 wait states (design D4)
+[[path]]
+name = "Interrupt status read: data at the CPU"
+kind = "at_most"
+have = "max(w1 + gal_tpd + gal_tea, iobuf_on) + 2 * act245_tpd + d0_series"
+need = "(1 + waits_int) * phi2_period - cpu_t_dsr"
+note = "/IORD starts at W1's fall; the interrupt GAL's D0-D7 turn on tEA after it, /HOLD and the latched code being earlier; then the I/O data buffer and the CPU '245"
+
+# ---------------------------------------------------------------- the I/O data buffer and the next cycle
+[[path]]
+name = "I/O buffer off before the next cycle drives the system bus"
+kind = "at_most"
+have = "rd_end + act245_tdis"
+need = "bus_next_on"
+note = "after an I/O-bus read, from its final fall: L rises one GAL level after the fall, /IOBUF_OE one level later, then the buffer turns off. The slot data buffer's /SLOTBUF_OE ends the same way, so this covers it too. The VIAs drive D0-D7 only while PHI2 is high and give no maximum turn-off [WDC-VIA p. 43], so no path covers them."
+
+[[path]]
+name = "Memory off before the next cycle drives the system bus"
+kind = "at_most"
+have = "max(gal_tpd + sram_t_ohz, rd_end + flash_t_ohz)"
+need = "bus_next_on"
+note = "after a memory read, from its final fall: a RAM's /OE rises one GAL level after PHI2 falls; the flash's when L rises, one level later (design D11)"
+
+[[path]]
+name = "CPU '245 off after a write before the next cycle drives the system bus"
+kind = "at_most"
+have = "ff_skew + act245_tdis"
+need = "bus_next_on"
+note = "after a write, from its final fall: FF_D turns the '245 off at the same edge as FF_A's PHI2 fall"
 
 # ---------------------------------------------------------------- the CF card, 4 wait states, strobe from W1's rise
 [[path]]
 name = "CF strobe width, 8-bit write"
 kind = "at_least"
-have = "rise + waits_cf * phi2_period + gal_tpd_min + act245_tpd_min - (w1_rise + gal_tpd + act245_tpd)"
+have = "rise + waits_cf * phi2_period + gal_tpd_min + act245_tpd_min - (w1_rise + gal_tcf + gal_tpd + act245_tpd)"
 need = "cf_t2_8bit"
 
 [[path]]
 name = "CF address and -CE set up before the strobe"
 kind = "at_least"
-have = "w1_rise + gal_tpd_min + act245_tpd_min - io_sel_q"
+have = "w1_rise + gal_tpd_min + act245_tpd_min - max(io_sel_q + act245_tpd, io_addr_q)"
 need = "cf_t1"
+note = "-CS0 and -CS1 pass through the clock and RDY buffer, as the strobes do (design D7)"
 
 [[path]]
 name = "CF write: data setup before -IOWR rises"
@@ -629,27 +701,48 @@ need = "cf_t3"
 [[path]]
 name = "CF write: data hold after -IOWR rises"
 kind = "at_least"
-have = "wdata_end - gal_tpd - act245_tpd"
+have = "wdata_end - (wr_end + act245_tpd)"
 need = "cf_t4"
 
 [[path]]
 name = "CF write: address hold after -IOWR rises"
 kind = "at_least"
-have = "rise + io_hold_end - gal_tpd - act245_tpd"
+have = "rise + min(io_sel_end + act245_tpd_min, io_hold_end) - (wr_end + act245_tpd)"
 need = "cf_t9"
 
 [[path]]
 name = "CF read: address hold after -IORD rises"
 kind = "at_least"
-have = "io_hold_end - gal_tpd - act245_tpd"
+have = "min(io_sel_end + act245_tpd_min, io_hold_end) - (rd_end + act245_tpd)"
 need = "cf_t9"
 
 [[path]]
 name = "CF read: data at the CPU"
 kind = "at_most"
-have = "gal_tpd + act245_tpd - cf_t5 + 2 * act245_tpd + d0_series"
-need = "-cpu_t_dsr"
-note = "relative to the final PHI2 fall: the card's data are valid t5 before -IORD rises, and -IORD passes through the clock and RDY buffer"
+have = "w1_rise + gal_tcf + gal_tpd + act245_tpd + cf_t2_8bit - cf_t5 + 2 * act245_tpd + d0_series"
+need = "(1 + waits_cf) * phi2_period - cpu_t_dsr"
+note = "the card can't know when the host will end -IORD, so its data are valid by t2 - t5 after -IORD falls; a card that can't manage that holds IORDY low, and the IORDY paths cover it [decided: owner, 2026-12-18]"
+
+[[path]]
+name = "CF IORDY low before its first sample"
+kind = "at_least"
+have = "3 * phi2_period - (gal_tcf + gal_tpd + act245_tpd + cf_t_a)"
+need = "gal_ts"
+note = "the strobe starts at W1's rise; a card that extends the access pulls IORDY low within tA; the wait-state GAL first samples IORDY at the rise that starts W4 (design D6)"
+
+[[path]]
+name = "CF IORDY released: read data at the CPU"
+kind = "at_most"
+have = "2 * act245_tpd + d0_series - cf_t_rd"
+need = "rise - cpu_t_dsr"
+note = "from the PHI2 rise that first sees IORDY high: the card released it no later than that rise, the GAL's hold being 0, with its data valid tRD before; the access ends at the next fall. The pull-up's rise only makes the release earlier, so it isn't counted. The release is asynchronous: the simulation runs both outcomes of a race with that rise (design D8)."
+
+[[path]]
+name = "CF IORDY risen through its pull-up within a cycle"
+kind = "at_most"
+have = "iordy_pullup_ohms * iordy_load_pf / 1000 * ln(vcc_min / (vcc_min - gal_vih)) + gal_ts"
+need = "phi2_period"
+note = "as the slot's /WAIT: the 1 kOhm pull-up lifts the released line to the GAL's VIH in time for the next PHI2 rise, so a release adds at most one cycle"
 
 [[path]]
 name = "CF cycle time, two back-to-back loads"
@@ -675,13 +768,13 @@ note = "/HOLD keeps the slot's address latches shut until this cycle's PHI2 rise
 [[path]]
 name = "Slot I/O read: time left for the cartridge after /IOSEL"
 kind = "at_least"
-have = "(1 + waits_slot_io) * phi2_period - cpu_t_dsr - 2 * act245_tpd - d0_series - (rise + gal_tpd + slot_buf_tpd)"
+have = "(1 + waits_slot_io) * phi2_period - cpu_t_dsr - 2 * act245_tpd - d0_series - (rise + gal_tcf + gal_tpd + slot_buf_tpd)"
 need = "cart_io_read"
 
 [[path]]
 name = "Slot I/O read: address held after /IOSEL rises"
 kind = "at_least"
-have = "io_hold_end - (gal_tpd + slot_buf_tpd)"
+have = "slot_hold_end - (rd_end + slot_buf_tpd)"
 need = "cart_io_addr_hold"
 
 [[path]]
@@ -693,7 +786,7 @@ need = "cart_io_wr_setup"
 [[path]]
 name = "Slot I/O write: data hold after /IOSEL rises"
 kind = "at_least"
-have = "wdata_end - (gal_tpd + slot_buf_tpd)"
+have = "wdata_end - (wr_end + slot_buf_tpd)"
 need = "cart_io_wr_hold"
 
 [[path]]

@@ -1,0 +1,31 @@
+GAL16V8
+VIASEL
+
+NC   A0   A1   A2   A3   A4   RWB  NC   NC   GND
+NC   NC   CS1V2 CS1V1 RWBV RS3 RS2  RS1  RS0  VCC
+
+; PC816 VIA GAL, ATF16V8C-7PU in simple mode. Implements write-gal-equations design D1 and
+; define-system-architecture design D12.
+;
+; Pins (logic/README.md has the full table):
+;   2-6  A0-A4  in   the CPU's A0-A4
+;   7    RWB    in   the CPU's RWB
+;  13    CS1V2  out  VIA 2's CS1, through the VIA select buffer
+;  14    CS1V1  out  VIA 1's CS1, through the VIA select buffer
+;  15    RWBV   out  both VIAs' RWB, through the VIA select buffer
+;  16-19 RS3-RS0 out both VIAs' RS3-RS0, through the VIA select buffer
+;
+; Every output is one product term of one input, so each adds one GAL delay, as CS2B from the address GAL
+; does. VIA 1 is $xx:DF00-$xx:DF0F (A4 = 0) and VIA 2 is $xx:DF10-$xx:DF1F (A4 = 1); the address GAL's CS2B
+; selects the range.
+
+RS0 = A0
+RS1 = A1
+RS2 = A2
+RS3 = A3
+RWBV = RWB
+CS1V1 = /A4
+CS1V2 = A4
+
+DESCRIPTION
+PC816 VIA GAL. logic/README.md gives the pinout.

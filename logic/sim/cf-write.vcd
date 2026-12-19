@@ -1,0 +1,329 @@
+$comment
+  PC816 bus reference: A write to the CF card's sector count register.
+  Accesses: $00:1000 opcode fetch; $00:DF82 write of $01; $00:1003 opcode fetch.
+  Regenerate with: cargo run -p pc816-gal --example references
+  Written by emu/gal's bus simulation (write-gal-equations design D8). One step is one 32 MHz edge, 31.25 ns;
+  the CPU's address change is drawn 15.625 ns after the PHI2 fall that ends a cycle.
+$end
+$timescale 1ps $end
+$scope module pc816 $end
+$var wire 1 ! PHI2 $end
+$var wire 1 " Q2 $end
+$var wire 1 # DLE $end
+$var wire 1 $ LE $end
+$var wire 1 % DOE $end
+$var wire 1 & OE245 $end
+$var wire 1 ' RDY $end
+$var wire 2 ( K[1:0] $end
+$var wire 1 ) HOLD $end
+$var wire 1 * L $end
+$var wire 1 + IOLE $end
+$var wire 1 , VDA $end
+$var wire 1 - VPA $end
+$var wire 1 . RWB $end
+$var wire 16 / A[15:0] $end
+$var wire 8 0 BB[7:0] $end
+$var wire 8 1 A[23:16] $end
+$var wire 1 2 CS2B $end
+$var wire 1 3 R1 $end
+$var wire 1 4 R0 $end
+$var wire 3 5 DC[2:0] $end
+$var wire 1 6 RAM0OE $end
+$var wire 1 7 RAM0WE $end
+$var wire 1 8 RAM1OE $end
+$var wire 1 9 RAM1WE $end
+$var wire 1 : FLASHCE $end
+$var wire 1 ; FLASHOE $end
+$var wire 1 < ROMSEL $end
+$var wire 1 = BANK0 $end
+$var wire 1 > BOOTWIN $end
+$var wire 3 ? FA[18:16] $end
+$var wire 3 @ S[3:1] $end
+$var wire 1 A CS1V1 $end
+$var wire 1 B CS1V2 $end
+$var wire 1 C RWBV $end
+$var wire 4 D RS[3:0] $end
+$var wire 1 E IORD $end
+$var wire 1 F IOWR $end
+$var wire 1 G IOSEL $end
+$var wire 1 H SLOTBUFOE $end
+$var wire 3 I LDC[2:0] $end
+$var wire 4 J LA[3:0] $end
+$var wire 1 K UARTCS $end
+$var wire 1 L CFCS0 $end
+$var wire 1 M CFCS1 $end
+$var wire 1 N RTCCS $end
+$var wire 1 O AS $end
+$var wire 1 P RTCDS $end
+$var wire 1 Q RTCRW $end
+$var wire 1 R CSR $end
+$var wire 1 S CSW $end
+$var wire 1 T IOBUFOE $end
+$var wire 8 U IOD[7:0] $end
+$var wire 1 V IRQ $end
+$var wire 1 W VIA1IRQ $end
+$var wire 1 X VIA2IRQ $end
+$var wire 1 Y UARTINT $end
+$var wire 1 Z VDPINT $end
+$var wire 1 [ RTCIRQ $end
+$var wire 1 \ CFINTRQ $end
+$var wire 1 ] SLOTIRQ $end
+$var wire 1 ^ IORDY $end
+$var wire 1 _ WAIT $end
+$var wire 1 ` SW1 $end
+$var wire 1 a SW2 $end
+$var wire 1 b SW3 $end
+$var wire 1 c RSTCLK $end
+$var wire 1 d OE $end
+$upscope $end
+$enddefinitions $end
+#0
+$dumpvars
+0!
+1"
+1#
+0$
+1%
+1&
+1'
+b00 (
+1)
+1*
+1+
+1,
+1-
+1.
+b0000001000000000 /
+b00000000 0
+b00000000 1
+12
+03
+14
+b000 5
+16
+17
+18
+19
+1:
+1;
+1<
+1=
+0>
+b000 ?
+b000 @
+1A
+0B
+1C
+b0000 D
+1E
+1F
+1G
+1H
+b000 I
+b0000 J
+1K
+1L
+1M
+1N
+0O
+1P
+1Q
+1R
+1S
+1T
+bxxxxxxxx U
+0V
+1W
+1X
+0Y
+1Z
+1[
+0\
+1]
+1^
+1_
+1`
+1a
+1b
+1c
+0d
+$end
+#15625
+b0001000000000000 /
+#31250
+0"
+0#
+1$
+#62500
+1!
+0$
+0%
+06
+#93750
+1"
+1%
+0&
+bxxxxxxxx 0
+#125000
+0!
+1#
+1&
+b00000000 0
+16
+#140625
+0-
+0.
+b1101111110000010 /
+13
+04
+b100 5
+0C
+b0010 D
+b100 I
+b0010 J
+#156250
+0"
+0#
+1$
+0%
+#187500
+1!
+0$
+0&
+0'
+0)
+0+
+0L
+#218750
+1"
+0*
+b00000001 0
+0T
+b00000001 U
+#250000
+0!
+#281250
+0"
+#312500
+1!
+b01 (
+0F
+#343750
+1"
+#375000
+0!
+#406250
+0"
+#437500
+1!
+b11 (
+#468750
+1"
+#500000
+0!
+#531250
+0"
+#562500
+1!
+b10 (
+#593750
+1"
+#625000
+0!
+#656250
+0"
+#687500
+1!
+1'
+1F
+#718750
+1"
+1%
+#750000
+0!
+1#
+1&
+1*
+1T
+bxxxxxxxx U
+#765625
+1-
+1.
+b0001000000000011 /
+b00000000 0
+03
+14
+b000 5
+1C
+b0011 D
+#781250
+0"
+0#
+1$
+#812500
+1!
+0$
+0%
+b00 (
+1)
+06
+1L
+#843750
+1"
+1%
+0&
+1+
+bxxxxxxxx 0
+b000 I
+b0011 J
+#875000
+0!
+1#
+1&
+b00000000 0
+16
+#890625
+b0000001000000000 /
+b0000 D
+b0000 J
+#906250
+0"
+0#
+1$
+#937500
+1!
+0$
+0%
+06
+#968750
+1"
+1%
+0&
+bxxxxxxxx 0
+#1000000
+0!
+1#
+1&
+b00000000 0
+16
+#1031250
+0"
+0#
+1$
+#1062500
+1!
+0$
+0%
+06
+#1093750
+1"
+1%
+0&
+bxxxxxxxx 0
+#1125000
+0!
+1#
+1&
+b00000000 0
+16
+#1156250

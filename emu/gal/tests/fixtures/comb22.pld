@@ -1,0 +1,17 @@
+GAL22V10
+COMB22
+
+A    B    C    D    NC   NC   NC   NC   NC   NC   NC   GND
+NC   YAND YOR YXOR YNAND YT  YFB  NC   NC   NC   NC   VCC
+
+; Fixture for the 22V10 evaluator (task 2.2): combinational outputs of known truth tables.
+YAND  = A * B
+YOR   = A + B
+YXOR  = A * /B + /A * B
+/YNAND = A * B
+YT.T  = C
+YT.E  = D
+YFB   = YAND * C
+
+DESCRIPTION
+AND, OR, XOR, an active-low output, a product-term output enable, and a feedback from a combinational output.

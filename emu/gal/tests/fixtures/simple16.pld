@@ -1,0 +1,14 @@
+GAL16V8
+SIMPLE16
+
+A    B    C    NC   NC   NC   NC   NC   NC   GND
+NC   I12  YXOR YAND YOR YNAND NC  NC   NC   VCC
+
+; Fixture for the 16V8 evaluator (task 2.3): simple mode, with an OLMC pin used as an input.
+YAND   = A * B
+YOR    = A + I12
+YXOR   = A * /B + /A * B
+/YNAND = A * B
+
+DESCRIPTION
+Simple mode: AND, OR, XOR and an active-low output; pin 12 is an input.

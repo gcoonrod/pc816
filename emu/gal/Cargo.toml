@@ -1,0 +1,8 @@
+[package]
+name = "pc816-gal"
+version = "0.0.0"
+description = "PC816's GAL fuse-map evaluator, reference models and bus simulation (write-gal-equations design D8)"
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]

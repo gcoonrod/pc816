@@ -1,0 +1,43 @@
+GAL22V10
+IOSELECT
+
+LDC2 LDC1 LDC0 LA0  IORD IOWR HOLD L    NC   NC   NC   GND
+NC   UARTCS CFCS0 CFCS1 RTCCS AS RTCDS RTCRW CSR CSW IOBUFOE VCC
+
+; PC816 I/O select GAL, ATF22V10C-7PX. Implements write-gal-equations design D5 and D7.
+;
+; Pins (logic/README.md has the full table):
+;   1-3  LDC2-LDC0 in  the device code, from the I/O latch
+;   4    LA0       in  A0, from the I/O latch
+;   5    IORD      in  the wait-state GAL's /IORD
+;   6    IOWR      in  the wait-state GAL's /IOWR
+;   7    HOLD      in  the wait-state GAL's /HOLD
+;   8    L         in  the wait-state GAL's L
+;  14    UARTCS    out the UART's /CS2
+;  15-16 CFCS0-1   out the CF's -CS0 and -CS1, through the clock and RDY buffer
+;  17    RTCCS     out the RTC's /CS
+;  18    AS        out the RTC's AS (active high)
+;  19    RTCDS     out the RTC's DS
+;  20    RTCRW     out the RTC's R/W
+;  21-22 CSR CSW   out the VDP's ~CSR and ~CSW
+;  23    IOBUFOE   out the I/O data buffer's /OE
+;
+; A pin is named after its net without the slash: an active-low input is asserted where a term reads /NAME.
+; Every output is gated by HOLD, which the wait-state GAL asserts only for bank-0 I/O accesses, and the latch
+; holds LDC and LA0 steady whenever HOLD is asserted. Each strobe is one product term in which only the
+; strobe input changes. The RTC sees only its own ports: AS for writes to $DF60, DS for reads of $DF61,
+; R/W for writes of $DF61 (design D5).
+
+/UARTCS = /HOLD * /LDC2 * /LDC1 * LDC0
+/CFCS0 = /HOLD * LDC2 * /LDC1 * /LDC0
+/CFCS1 = /HOLD * LDC2 * /LDC1 * LDC0
+/RTCCS = /HOLD * /LDC2 * LDC1 * LDC0
+AS = /HOLD * /LDC2 * LDC1 * LDC0 * /LA0 * /IOWR
+/RTCDS = /HOLD * /LDC2 * LDC1 * LDC0 * LA0 * /IORD
+/RTCRW = /HOLD * /LDC2 * LDC1 * LDC0 * LA0 * /IOWR
+/CSR = /HOLD * /LDC2 * LDC1 * /LDC0 * /IORD
+/CSW = /HOLD * /LDC2 * LDC1 * /LDC0 * /IOWR
+/IOBUFOE = /HOLD * /L * LDC2 * /LDC1 + /HOLD * /L * /LDC2 * LDC0 + /HOLD * /L * LDC1 * /LDC0
+
+DESCRIPTION
+PC816 I/O select GAL. logic/README.md gives the pinout.

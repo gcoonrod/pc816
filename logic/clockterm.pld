@@ -1,0 +1,25 @@
+GAL16V8
+CLKTERM
+
+Q1   Q2   RDY  RWB  NC   NC   NC   NC   NC   GND
+NC   NC   NC   NC   NC   NC   NC   DOE  DLE  VCC
+
+; PC816 clock-term GAL, ATF16V8C-7PU in simple mode. Implements harden-clock-and-bus-timing design D1.
+;
+; Pins (logic/README.md has the full table):
+;   1  Q1   in   FF_A's Q, which is PHI2 before '244 #1
+;   2  Q2   in   FF_C's Q, a quarter cycle behind PHI2
+;   3  RDY  in   the wait-state GAL's RDY, before '244 #2
+;   4  RWB  in   the CPU's RWB
+;  18  DOE  out  FF_D's D input; FF_D's Q is the CPU '245's /OE (high is off)
+;  19  DLE  out  FF_B's D input; FF_B's Q is the bank latch's LE
+;
+; The 32 MHz counter steps (Q1, Q2) = 10, 11, 01, 00. DLE is high only in state 01 of a PHI2-low phase that
+; isn't a wait, so LE opens one oscillator period after PHI2 falls. DOE keeps the '245 off from PHI2's fall;
+; on reads it stays off through state 00, so the '245 turns on one period after PHI2 rises.
+
+DLE = /Q1 * Q2 * RDY
+DOE = RDY * Q2 + RDY * /Q1 * RWB
+
+DESCRIPTION
+PC816 clock-term GAL. logic/README.md gives the pinout.

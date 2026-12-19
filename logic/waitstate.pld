@@ -1,0 +1,55 @@
+GAL22V10
+WAITST
+
+PHI2 Q2   RWB  IORDY WAIT FLASHCE ROMSEL BANK0 DC2 DC1 DC0 GND
+NC   IOLE RDY  IOWR IORD IOSEL SLOTBUFOE L HOLD K1  K0   VCC
+
+; PC816 wait-state GAL, ATF22V10C-7PX. Implements write-gal-equations design D6.
+;
+; Pins (logic/README.md has the full table):
+;   1    PHI2      clk  PHI2 from '244 #1: the register clock, and an input to the array
+;   2    Q2        in   FF_C's Q, a quarter cycle behind PHI2 (low at every PHI2 rise, high at every fall)
+;   3    RWB       in   the CPU's RWB
+;   4    IORDY     in   the CF's IORDY (1 k pull-up)
+;   5    WAIT      in   the slot's /WAIT (pulled up)
+;   6    FLASHCE   in   the memory GAL's /FLASH_CE
+;   7    ROMSEL    in   the memory GAL's /ROMSEL
+;   8    BANK0     in   the memory GAL's BANK0
+;   9-11 DC2-DC0   in   the address GAL's device code
+;  14    IOLE      out  the I/O latch's LE (high is transparent)
+;  15    RDY       out  RDY, registered; to '244 #2 (then the CPU) and the clock-term GAL
+;  16    IOWR      out  /IOWR: the UART, CF and RTC write strobe, and the flash's /WE
+;  17    IORD      out  /IORD: the UART, CF and RTC read strobe
+;  18    IOSEL     out  the slot's /IOSEL
+;  19    SLOTBUFOE out  the slot data buffer's /OE
+;  20    L         out  set at the fall that ends an access; to the I/O select GAL
+;  21    HOLD      out  /HOLD, registered: low through a bank-0 I/O access; to the I/O select and interrupt GALs
+;  22-23 K1 K0     out  the wait count, registered
+;
+; Classes, from the live decode (design D6). FL: /FLASHCE. RW: /ROMSEL. With BANK0: U2 (UART 001, RTC 011,
+; interrupt status 110) 2 waits; V3 (VDP 010) 3; C4 (CF 100, 101) 4 and IORDY; X2 (cartridge I/O 111) 2 and
+; /WAIT. FL 1 wait; RW 1 and /WAIT.
+;
+; State: RDY low is a wait, and K counts it, 00 01 11 10 for T1 W1 W2 W3. RDY high is the final cycle or an
+; unwaited one; the next state then depends only on the class, and K returns to 00. K never depends on IORDY
+; or /WAIT. Each registered output is active high, so a name on the right-hand side reads its pin.
+;
+; Edges: every term with /PHI2 also has Q2, so none can turn on at a PHI2 rise. The flash write's start term
+; also has Q2, so it starts at T1's Q2 rise, after /HOLD has settled (design D6). A strobe is held across a rise
+; by its own feedback: reads until L, writes until RDY. L is set at a fall while RDY is high and Q2 is high,
+; held while RDY is high or Q2 is low, so it never changes at a rise. IOLE opens the I/O latch only at the Q2
+; rise after /HOLD rises.
+
+RDY.R = FLASHCE * ROMSEL * /BANK0 + FLASHCE * ROMSEL * /DC2 * /DC1 * /DC0 + /RDY * /K1 * /K0 * /FLASHCE + /RDY * /K1 * /K0 * /ROMSEL * WAIT + /RDY * /K1 * K0 * BANK0 * /DC2 * DC0 + /RDY * /K1 * K0 * BANK0 * DC2 * DC1 * /DC0 + /RDY * /K1 * K0 * BANK0 * DC2 * DC1 * DC0 * WAIT + /RDY * K1 * K0 * BANK0 * /DC2 * DC1 * /DC0 + /RDY * K1 * /K0 * BANK0 * DC2 * /DC1 * IORDY
+K1.R = /RDY * K1 + /RDY * K0 * /DC0 + /RDY * K0 * /DC1
+K0.R = /RDY * /K1 * FLASHCE * BANK0 + /RDY * /K1 * K0
+HOLD.R = /BANK0 + /DC2 * /DC1 * /DC0
+IOLE = HOLD * Q2 + HOLD * IOLE
+L = /PHI2 * Q2 * RDY + L * RDY + L * /Q2
+/IORD = /PHI2 * Q2 * /RDY * /K1 * K0 * RWB * BANK0 * /DC2 * DC0 + /PHI2 * Q2 * /RDY * /K1 * K0 * RWB * BANK0 * /DC2 * DC1 + /PHI2 * Q2 * /RDY * /K1 * K0 * RWB * BANK0 * DC2 * DC1 * /DC0 + /RDY * /K1 * K0 * RWB * BANK0 * DC2 * /DC1 + /IORD * /L
+/IOWR = /PHI2 * Q2 * /RDY * /K1 * K0 * /RWB * BANK0 * /DC2 * DC0 + /PHI2 * Q2 * /RDY * /K1 * K0 * /RWB * BANK0 * /DC2 * DC1 + /PHI2 * Q2 * /RDY * /K1 * K0 * /RWB * BANK0 * DC2 * DC1 * /DC0 + /RDY * /K1 * K0 * /RWB * BANK0 * DC2 * /DC1 + /RDY * /K1 * /K0 * /RWB * /FLASHCE * Q2 + /IOWR * /RDY
+/IOSEL = /RDY * /K1 * /K0 * BANK0 * DC2 * DC1 * DC0 + /IOSEL * /RWB * /RDY + /IOSEL * RWB * /L
+/SLOTBUFOE = /RDY * /K1 * /K0 * /ROMSEL + /RDY * /K1 * /K0 * BANK0 * DC2 * DC1 * DC0 + /SLOTBUFOE * /L
+
+DESCRIPTION
+PC816 wait-state GAL. logic/README.md gives the pinout.

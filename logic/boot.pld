@@ -1,0 +1,33 @@
+GAL16V8
+BOOT
+
+RSTCLK SW1 SW2  SW3  BOOTWIN A16 A17 A18  NC   GND
+OE   NC   NC   S3   S2   S1   FA18 FA17 FA16 VCC
+
+; PC816 boot GAL, ATF16V8C-7PU in registered mode. Implements write-gal-equations design D1, replacing the
+; architecture's 74HCT175 and its A16-A18 mux.
+;
+; Pins (logic/README.md has the full table):
+;   1    RSTCLK  clk  the register clock: rises when reset is released (the power-and-reset change supplies it)
+;   2-4  SW1-SW3 in   image switches 1-3; each switches to ground against a pull-up, so ON reads low
+;   5    BOOTWIN in   the memory GAL's BOOTWIN
+;   6-8  A16-A18 in   the bank latch's A16-A18
+;  11    OE      oe   the outputs' enable, tied to ground
+;  14-16 S3-S1   out  the latched block number, bit 2 to bit 0; for the probe header
+;  17-19 FA18-FA16 out the flash's A18-A16
+;  12-13 NC          registered macrocells that galette leaves driving: leave them unconnected
+;
+; S1-S3 take the switches when reset is released, ON meaning 1, and hold them until the next release. Before
+; the first release they power up high [MC-16V8C p. 6]. FA16-FA18 are the latched block number in the boot
+; window and the bank's A16-A18 elsewhere; the third term of each is the consensus term, so the mux doesn't
+; glitch when BOOTWIN changes while both inputs are high.
+
+S1.R = /SW1
+S2.R = /SW2
+S3.R = /SW3
+FA16 = BOOTWIN * S1 + /BOOTWIN * A16 + S1 * A16
+FA17 = BOOTWIN * S2 + /BOOTWIN * A17 + S2 * A17
+FA18 = BOOTWIN * S3 + /BOOTWIN * A18 + S3 * A18
+
+DESCRIPTION
+PC816 boot GAL. logic/README.md gives the pinout.

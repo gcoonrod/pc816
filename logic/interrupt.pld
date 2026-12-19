@@ -1,0 +1,45 @@
+GAL22V10
+INTRPT
+
+VIA1IRQ VIA2IRQ UARTINT VDPINT RTCIRQ CFINTRQ SLOTIRQ LDC2 LDC1 LDC0 IORD GND
+HOLD IRQ  D0   D1   D2   D3   D4   D5   D6   D7   NC   VCC
+
+; PC816 interrupt GAL, ATF22V10C-7PX. Implements write-gal-equations design D4 and the interrupts spec.
+;
+; Pins (logic/README.md has the full table):
+;   1    VIA1IRQ in  VIA 1's IRQB (low requests)
+;   2    VIA2IRQ in  VIA 2's IRQB (low requests)
+;   3    UARTINT in  the UART's INTRPT (high requests)
+;   4    VDPINT  in  the VDP's ~INT (low requests; 4.7 k pull-up)
+;   5    RTCIRQ  in  the RTC's IRQ (low requests; 4.7 k pull-up)
+;   6    CFINTRQ in  the CF's INTRQ (high requests; 10 k pull-down)
+;   7    SLOTIRQ in  the slot's /IRQ (low requests; 4.7 k pull-up)
+;   8-10 LDC2-LDC0 in the device code, from the I/O latch
+;  11    IORD    in  the wait-state GAL's /IORD
+;  13    HOLD    in  the wait-state GAL's /HOLD
+;  14    IRQ     out high while any source requests; one CD74HCT14 inverter makes the CPU's IRQB
+;  15-22 D0-D7   io  the status register onto the I/O bus's D0-D7
+;
+; D0-D6 are the sources in the interrupts spec's order, 1 meaning requesting, and D7 is their OR. They drive
+; the I/O bus only during a held read of $DFC0 (code 110).
+
+IRQ = /VIA1IRQ + /VIA2IRQ + UARTINT + /VDPINT + /RTCIRQ + CFINTRQ + /SLOTIRQ
+D0.T = /VIA1IRQ
+D0.E = /HOLD * LDC2 * LDC1 * /LDC0 * /IORD
+D1.T = /VIA2IRQ
+D1.E = /HOLD * LDC2 * LDC1 * /LDC0 * /IORD
+D2.T = UARTINT
+D2.E = /HOLD * LDC2 * LDC1 * /LDC0 * /IORD
+D3.T = /VDPINT
+D3.E = /HOLD * LDC2 * LDC1 * /LDC0 * /IORD
+D4.T = /RTCIRQ
+D4.E = /HOLD * LDC2 * LDC1 * /LDC0 * /IORD
+D5.T = CFINTRQ
+D5.E = /HOLD * LDC2 * LDC1 * /LDC0 * /IORD
+D6.T = /SLOTIRQ
+D6.E = /HOLD * LDC2 * LDC1 * /LDC0 * /IORD
+D7.T = /VIA1IRQ + /VIA2IRQ + UARTINT + /VDPINT + /RTCIRQ + CFINTRQ + /SLOTIRQ
+D7.E = /HOLD * LDC2 * LDC1 * /LDC0 * /IORD
+
+DESCRIPTION
+PC816 interrupt GAL. logic/README.md gives the pinout.
